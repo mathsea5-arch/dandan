@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>원뿔의 단면 관찰 - 원뿔곡선</title>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    height: 100%;
+    font-family: "Malgun Gothic", sans-serif;
+    background: #f5f7fa;
+  }
+  #canvas-container { position: fixed; inset: 0; }
+
+  #title-panel {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    background: rgba(255, 255, 255, 0.94);
+    border-radius: 12px;
+    padding: 14px 20px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    font-size: 14px;
+    color: #2c3e50;
+  }
+  #title-panel h2 { margin: 0 0 6px; font-size: 16px; }
+  #type-label {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 15px;
+    color: #fff;
+  }
+
+  #shape-panel {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    background: rgba(255, 255, 255, 0.94);
+    border-radius: 12px;
+    padding: 14px 16px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    text-align: center;
+  }
+  #shape-panel h3 { margin: 0 0 8px; font-size: 14px; color: #2c3e50; }
+  #shape-canvas { background: #fafbfc; border-radius: 8px; border: 1px solid #e1e5ea; }
+
+  #control-panel {
+    position: fixed;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(255, 255, 255, 0.94);
+    border-radius: 12px;
+    padding: 14px 24px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 420px;
+  }
+  #beta-slider { flex: 1; }
+  #beta-value { font-weight: bold; color: #2c3e50; min-width: 70px; text-align: right; }
+
+  #help {
+    position: fixed;
+    bottom: 90px;
+    left: 16px;
+    background: rgba(255, 255, 255, 0.88);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 13px;
+    color: #555;
+  }
+
+  #next-btn {
+    position: fixed;
+    bottom: 16px;
+    right: 16px;
+    background: #2c3e50;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 14px 22px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    text-decoration: none;
+  }
+  #next-btn:hover { background: #1d2b38; }
+</style>
+</head>
+<body>
+<div id="canvas-container"></div>
+
+<div id="title-panel">
+  <h2>원뿔의 단면 관찰</h2>
+  반꼭지각 &alpha; = 30&deg; (고정)<br>
+  절단평면 기울기 &beta; 를 움직여 단면 모양을 관찰하세요.<br>
+  <span id="type-label">-</span>
+</div>
+
+<div id="shape-panel">
+  <h3>잘린 단면의 실제 모양</h3>
+  <canvas id="shape-canvas" width="220" height="220"></canvas>
+</div>
+
+<div id="help">노란 단면 드래그: 단면 기울기 조절 / 오른쪽 버튼 드래그: 시점 회전 / 스크롤: 확대·축소</div>
+
+<div id="control-panel">
+  <span>&beta;</span>
+  <input type="range" id="beta-slider" min="5" max="89" step="0.2" value="55">
+  <span id="beta-value">55.0&deg;</span>
+</div>
+
+<a id="next-btn" href="index.html">다음 단계: 단델린의 구 &rarr;</a>
+
+<script>
+"use strict";
+
+/* =========================================================================
+   1. 기하 모델 (수학 좌표계)
+   - 꼭짓점(apex) = 원점, 회전축 = z, 반꼭지각 = alpha (이중원뿔: t는 양/음 모두)
+   - 점(t,theta) = (t*tanA*cos(theta), t*tanA*sin(theta), t)
+   - 절단평면: 법선 n=(cos(beta),0,sin(beta)), 축 위의 점 (0,0,-D0) 통과
+   ========================================================================= */
+const ALPHA_DEG = 30;
+const D0 = 4;
+const alpha = ALPHA_DEG * Math.PI / 180;
+const H_CONE = 12;
+const T_MAX = H_CONE * 1.02;
+
+function planeOf(betaDeg) {
+  const beta = betaDeg * Math.PI / 180;
+  return { beta, nx: Math.cos(beta), ny: 0, nz: Math.sin(beta), c: Math.sin(beta) * D0 };
+}
+
+function planeResidual(pl, p) {
+  return pl.nx * p.x + pl.ny * p.y + pl.nz * p.z + pl.c;
+}
+
+function tOf(pl, theta) {
+  const denom = Math.sin(pl.beta) + Math.tan(alpha) * Math.cos(pl.beta) * Math.cos(theta);
+  return -Math.sin(pl.beta) * D0 / denom;
+}
+
+function pointAt(pl, theta) {
+  const t = tOf(pl, theta);
+  return { x: t * Math.tan(alpha) * Math.cos(theta), y: t * Math.tan(alpha) * Math.sin(theta), z: t, t };
+}
+
+function classify(betaDeg) {
+  const eps = 0.5;
+  if (Math.abs(betaDeg - 90) < eps) return { name: "원", color: "#0b8457" };
+  if (betaDeg > ALPHA_DEG + eps) return { name: "타원", color: "#2ecc71" };
+  if (Math.abs(betaDeg - ALPHA_DEG) <= eps) return { name: "포물선", color: "#f39c12" };
+  return { name: "쌍곡선", color: "#9b59b6" };
+}
+
+// 단면 곡선을 theta에 대해 표본화하고, 유효하지 않은(발산) 구간에서 끊어 여러 조각(run)으로 분리
+function computeRuns(pl) {
+  const N = 720;
+  const runs = [];
+  let current = [];
+  for (let i = 0; i <= N; i++) {
+    const theta = (i / N) * 2 * Math.PI;
+    const p = pointAt(pl, theta);
+    if (!isFinite(p.t) || Math.abs(p.t) > T_MAX) {
+      if (current.length > 1) runs.push(current);
+      current = [];
+      continue;
+    }
+    current.push(p);
+  }
+  if (current.length > 1) runs.push(current);
+  return runs;
+}
+
+// 평면 위 점의 2D 평면 내 좌표 (실제 단면 모양, 원근 왜곡 없음)
+// e_u = (0,1,0), e_w = (-sin(beta),0,cos(beta)) : 평면 내 정규직교기저
+function to2D(pl, p) {
+  const localU = p.y;
+  const localW = -Math.sin(pl.beta) * p.x + Math.cos(pl.beta) * (p.z + D0);
+  return { u: localU, w: localW };
+}
+
+/* =========================================================================
+   2. Three.js 장면
+   ========================================================================= */
+function v3(p) { return new THREE.Vector3(p.x, p.z, p.y); }
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xf5f7fa);
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.getElementById("canvas-container").appendChild(renderer.domElement);
+
+scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+const dirLight1 = new THREE.DirectionalLight(0xffffff, 0.7);
+dirLight1.position.set(6, 10, 8);
+scene.add(dirLight1);
+const dirLight2 = new THREE.DirectionalLight(0xffffff, 0.35);
+dirLight2.position.set(-6, -4, -8);
+scene.add(dirLight2);
+
+// --- 이중원뿔 메쉬 ---
+function buildDoubleConeGeometry(radialSeg) {
+  const r = H_CONE * Math.tan(alpha);
+  const verts = [0, 0, 0]; // index 0 = apex (math coords, 변환은 아래서)
+  const upperStart = 1;
+  for (let i = 0; i <= radialSeg; i++) {
+    const theta = (i / radialSeg) * 2 * Math.PI;
+    const p = v3({ x: r * Math.cos(theta), y: r * Math.sin(theta), z: H_CONE });
+    verts.push(p.x, p.y, p.z);
+  }
+  const lowerStart = upperStart + radialSeg + 1;
+  for (let i = 0; i <= radialSeg; i++) {
+    const theta = (i / radialSeg) * 2 * Math.PI;
+    const p = v3({ x: r * Math.cos(theta), y: r * Math.sin(theta), z: -H_CONE });
+    verts.push(p.x, p.y, p.z);
+  }
+  const indices = [];
+  for (let i = 0; i < radialSeg; i++) {
+    indices.push(0, upperStart + i, upperStart + i + 1);
+  }
+  for (let i = 0; i < radialSeg; i++) {
+    indices.push(0, lowerStart + i + 1, lowerStart + i);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(verts, 3));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+const coneGeo = buildDoubleConeGeometry(64);
+const coneMat = new THREE.MeshStandardMaterial({
+  color: 0x9fb3c8, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false, roughness: 0.6,
+});
+scene.add(new THREE.Mesh(coneGeo, coneMat));
+
+// 모선 보조선 + 꼭짓점 표시
+const genMat = new THREE.LineBasicMaterial({ color: 0x8a99a8, transparent: true, opacity: 0.45 });
+const radials = 16;
+{
+  const r = H_CONE * Math.tan(alpha);
+  for (let i = 0; i < radials; i++) {
+    const theta = (i / radials) * 2 * Math.PI;
+    const upper = v3({ x: r * Math.cos(theta), y: r * Math.sin(theta), z: H_CONE });
+    const lower = v3({ x: r * Math.cos(theta), y: r * Math.sin(theta), z: -H_CONE });
+    const geo = new THREE.BufferGeometry().setFromPoints([upper, lower]);
+    scene.add(new THREE.Line(geo, genMat));
+  }
+}
+
+// --- 절단평면 ---
+const planeRadius = H_CONE * 1.6;
+const planeGeo = new THREE.CircleGeometry(planeRadius, 64);
+const planeMat = new THREE.MeshStandardMaterial({
+  color: 0xffd166, transparent: true, opacity: 0.25, side: THREE.DoubleSide, depthWrite: false,
+});
+const planeMesh = new THREE.Mesh(planeGeo, planeMat);
+scene.add(planeMesh);
+
+// --- 단면 곡선 (슬라이더 변경 시 재생성) ---
+const curveGroup = new THREE.Group();
+scene.add(curveGroup);
+const curveMat = new THREE.LineBasicMaterial({ color: 0x2c3e50, linewidth: 2 });
+
+function clearGroup(group) {
+  for (const obj of group.children) {
+    obj.geometry.dispose();
+  }
+  group.clear();
+}
+
+/* =========================================================================
+   3. 2D 단면 모양 패널
+   ========================================================================= */
+const shapeCanvas = document.getElementById("shape-canvas");
+const ctx = shapeCanvas.getContext("2d");
+
+function drawShape2D(runs2D) {
+  const W = shapeCanvas.width, H = shapeCanvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  let allPts = [];
+  runs2D.forEach((r) => allPts.push(...r));
+  if (allPts.length === 0) return;
+
+  let minU = Infinity, maxU = -Infinity, minW = Infinity, maxW = -Infinity;
+  for (const p of allPts) {
+    minU = Math.min(minU, p.u); maxU = Math.max(maxU, p.u);
+    minW = Math.min(minW, p.w); maxW = Math.max(maxW, p.w);
+  }
+  const spanU = Math.max(maxU - minU, 0.01);
+  const spanW = Math.max(maxW - minW, 0.01);
+  const span = Math.max(spanU, spanW) * 1.25;
+  const cx = (minU + maxU) / 2, cw = (minW + maxW) / 2;
+  const scale = (Math.min(W, H) * 0.9) / span;
+
+  function toCanvas(p) {
+    return { x: W / 2 + (p.u - cx) * scale, y: H / 2 - (p.w - cw) * scale };
+  }
+
+  ctx.strokeStyle = "#2c3e50";
+  ctx.lineWidth = 2.5;
+  for (const run of runs2D) {
+    ctx.beginPath();
+    run.forEach((p, i) => {
+      const c = toCanvas(p);
+      if (i === 0) ctx.moveTo(c.x, c.y); else ctx.lineTo(c.x, c.y);
+    });
+    ctx.stroke();
+  }
+}
+
+/* =========================================================================
+   4. 슬라이더 갱신 로직
+   ========================================================================= */
+const slider = document.getElementById("beta-slider");
+const betaValueEl = document.getElementById("beta-value");
+const typeLabelEl = document.getElementById("type-label");
+
+function update(betaDeg) {
+  betaValueEl.textContent = betaDeg.toFixed(1) + "°";
+  const cls = classify(betaDeg);
+  typeLabelEl.textContent = cls.name;
+  typeLabelEl.style.background = cls.color;
+
+  const pl = planeOf(betaDeg);
+
+  // 평면 메쉬 방향 갱신
+  const threeNormal = v3({ x: pl.nx, y: pl.ny, z: pl.nz }).normalize();
+  planeMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), threeNormal);
+  planeMesh.position.copy(v3({ x: 0, y: 0, z: -D0 }));
+
+  const runs = computeRuns(pl);
+
+  clearGroup(curveGroup);
+  const runs2D = [];
+  for (const run of runs) {
+    const pts3D = run.map(v3);
+    const geo = new THREE.BufferGeometry().setFromPoints(pts3D);
+    curveGroup.add(new THREE.Line(geo, curveMat));
+    runs2D.push(run.map((p) => to2D(pl, p)));
+  }
+
+  drawShape2D(runs2D);
+}
+
+let currentBeta = parseFloat(slider.value);
+const _update = update;
+update = function (betaDeg) {
+  currentBeta = betaDeg;
+  _update(betaDeg);
+};
+
+slider.addEventListener("input", () => update(parseFloat(slider.value)));
+update(parseFloat(slider.value));
+
+/* =========================================================================
+   5. 카메라 컨트롤 (드래그 회전 / 휠 확대축소) + 절단평면 드래그
+   ========================================================================= */
+const camTarget = new THREE.Vector3(0, 0, 0);
+let camRadius = H_CONE * 2.0;
+let camPhi = 1.15;
+let camThetaAng = 0.9;
+
+function updateCameraPosition() {
+  const x = camTarget.x + camRadius * Math.sin(camPhi) * Math.cos(camThetaAng);
+  const y = camTarget.y + camRadius * Math.cos(camPhi);
+  const z = camTarget.z + camRadius * Math.sin(camPhi) * Math.sin(camThetaAng);
+  camera.position.set(x, y, z);
+  camera.lookAt(camTarget);
+}
+updateCameraPosition();
+
+const raycaster = new THREE.Raycaster();
+const mouseNDC = new THREE.Vector2();
+function setMouseNDC(ev) {
+  const rect = renderer.domElement.getBoundingClientRect();
+  mouseNDC.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
+  mouseNDC.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
+}
+
+let mode = null; // null | 'orbit' | 'dragPlane'
+let lastX = 0, lastY = 0;
+
+renderer.domElement.addEventListener("contextmenu", (ev) => ev.preventDefault());
+renderer.domElement.addEventListener("pointerdown", (ev) => {
+  if (ev.button === 2) {
+    mode = "orbit";
+  } else {
+    setMouseNDC(ev);
+    raycaster.setFromCamera(mouseNDC, camera);
+    const hits = raycaster.intersectObject(planeMesh);
+    mode = hits.length > 0 ? "dragPlane" : "orbit";
+  }
+  lastX = ev.clientX; lastY = ev.clientY;
+  renderer.domElement.setPointerCapture(ev.pointerId);
+});
+renderer.domElement.addEventListener("pointermove", (ev) => {
+  if (mode === "orbit") {
+    const dx = ev.clientX - lastX, dy = ev.clientY - lastY;
+    lastX = ev.clientX; lastY = ev.clientY;
+    camThetaAng -= dx * 0.006;
+    camPhi -= dy * 0.006;
+    camPhi = Math.min(Math.PI - 0.05, Math.max(0.05, camPhi));
+    updateCameraPosition();
+  } else if (mode === "dragPlane") {
+    const dy = ev.clientY - lastY;
+    lastX = ev.clientX; lastY = ev.clientY;
+    let newBeta = currentBeta - dy * 0.15; // 위로 끌면 평면이 눕고(beta 증가), 아래로 끌면 세워짐(beta 감소)
+    newBeta = Math.min(89, Math.max(5, newBeta));
+    slider.value = newBeta;
+    update(newBeta);
+  } else {
+    setMouseNDC(ev);
+    raycaster.setFromCamera(mouseNDC, camera);
+    const hovering = raycaster.intersectObject(planeMesh).length > 0;
+    renderer.domElement.style.cursor = hovering ? "grab" : "default";
+  }
+});
+window.addEventListener("pointerup", () => { mode = null; });
+renderer.domElement.addEventListener("wheel", (ev) => {
+  ev.preventDefault();
+  camRadius *= ev.deltaY > 0 ? 1.08 : 0.92;
+  camRadius = Math.min(H_CONE * 6, Math.max(H_CONE * 0.8, camRadius));
+  updateCameraPosition();
+}, { passive: false });
+
+window.addEventListener("resize", () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+function animate() {
+  requestAnimationFrame(animate);
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>
