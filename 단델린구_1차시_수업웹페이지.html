@@ -774,6 +774,14 @@ function recordCurrentDevValues() {
       return;
     }
   }
+  // No empty row found; create a new one and fill it
+  addDevRecordRow();
+  const newRowIdx = devRecordRows - 1;
+  const descEl = document.getElementById("dev-rec-desc-" + newRowIdx);
+  document.getElementById("dev-rec-pf-" + newRowIdx).value = vals.pf.toFixed(2);
+  document.getElementById("dev-rec-pfp-" + newRowIdx).value = vals.pfPrime.toFixed(2);
+  document.getElementById("dev-rec-sum-" + newRowIdx).value = (vals.pf + vals.pfPrime).toFixed(2);
+  descEl.value = "기록 " + (newRowIdx + 1);
 }
 const devQuizProblems = [
   { level: "하", q: "타원 위의 한 점 P에 대해 PF=3, PF+PF′=10일 때, PF′의 값을 구하시오.",
