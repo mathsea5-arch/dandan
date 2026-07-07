@@ -407,6 +407,27 @@ const markerT1 = makeMarker(0x8FC1E8);
 const markerT2 = makeMarker(0xF0A17E);
 const markerP = makeMarker(0xE24B4A);
 
+// --- 텍스트 라벨(점 P 옆 "P") ---
+function makeTextSprite(text, color) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 64;
+  canvas.height = 64;
+  const ctx = canvas.getContext("2d");
+  ctx.font = "bold 44px sans-serif";
+  ctx.fillStyle = color;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(text, 32, 32);
+  const texture = new THREE.CanvasTexture(canvas);
+  const mat = new THREE.SpriteMaterial({ map: texture, depthTest: false });
+  const sprite = new THREE.Sprite(mat);
+  sprite.scale.set(markerRadius * 3.5, markerRadius * 3.5, 1);
+  scene.add(sprite);
+  return sprite;
+}
+const labelP = makeTextSprite("P", "#E24B4A");
+const labelPOffset = new THREE.Vector3(0, markerRadius * 2.5, 0);
+
 // --- 선분 (PF1, PF2, PT1, PT2) ---
 function makeLine(color) {
   const geo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
@@ -445,6 +466,7 @@ function updateP(theta) {
 
   const Pv = v3(P), T1v = v3(T1), T2v = v3(T2), F1v = v3(F1), F2v = v3(F2);
   markerP.position.copy(Pv);
+  labelP.position.copy(Pv).add(labelPOffset);
   markerT1.position.copy(T1v);
   markerT2.position.copy(T2v);
 

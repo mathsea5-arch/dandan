@@ -50,9 +50,9 @@
 <body>
 
 <div id="tabbar">
-  <button class="tab-btn active" data-tab="intro">도입 (10분)</button>
-  <button class="tab-btn" data-tab="dev">전개 (30분)</button>
-  <button class="tab-btn" data-tab="wrap">정리 (10분)</button>
+  <button class="tab-btn active" data-tab="intro">도입</button>
+  <button class="tab-btn" data-tab="dev">전개</button>
+  <button class="tab-btn" data-tab="wrap">정리</button>
 </div>
 
 <section class="page-section active" id="intro">
@@ -96,27 +96,12 @@
     <div id="dev-step-indicator" style="font-weight:bold; color:#888; margin-bottom:8px;">1 / 5</div>
 
     <div class="dev-step" data-step="0">
-      <b>1단계.</b> 점 P를 여러 번 옮겨보며 PF, PF&prime; 값을 최소 3번 기록해보세요.
+      <b>1단계.</b> 점 P를 여러 번 옮겨보며 PF+PF&prime; 값을 최소 3번 기록해보세요.
       <table style="width:100%; border-collapse:collapse; font-size:13px; margin-top:10px;" id="dev-record-table">
-        <tr><th>P의 위치 설명</th><th>PF</th><th>PF&prime;</th><th>PF+PF&prime;</th></tr>
-        <tr>
-          <td><input style="width:100px" id="dev-rec-desc-0"></td>
-          <td><input style="width:55px" id="dev-rec-pf-0"></td>
-          <td><input style="width:55px" id="dev-rec-pfp-0"></td>
-          <td><input style="width:55px" id="dev-rec-sum-0"></td>
-        </tr>
-        <tr>
-          <td><input style="width:100px" id="dev-rec-desc-1"></td>
-          <td><input style="width:55px" id="dev-rec-pf-1"></td>
-          <td><input style="width:55px" id="dev-rec-pfp-1"></td>
-          <td><input style="width:55px" id="dev-rec-sum-1"></td>
-        </tr>
-        <tr>
-          <td><input style="width:100px" id="dev-rec-desc-2"></td>
-          <td><input style="width:55px" id="dev-rec-pf-2"></td>
-          <td><input style="width:55px" id="dev-rec-pfp-2"></td>
-          <td><input style="width:55px" id="dev-rec-sum-2"></td>
-        </tr>
+        <tr><th>PF+PF&prime;</th></tr>
+        <tr><td><input style="width:80px" id="dev-rec-sum-0"></td></tr>
+        <tr><td><input style="width:80px" id="dev-rec-sum-1"></td></tr>
+        <tr><td><input style="width:80px" id="dev-rec-sum-2"></td></tr>
       </table>
       <button style="margin-top:8px;" onclick="addDevRecordRow()">+ 행 추가</button>
       <button style="margin-top:8px;" onclick="recordCurrentDevValues()">현재 값 기록</button>
@@ -319,7 +304,7 @@ document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", (
     }
   }
 
-  const planeRadius = H_CONE * 1.6;
+  const planeRadius = H_CONE * Math.tan(alpha) * 1.15;
   const planeGeo = new THREE.CircleGeometry(planeRadius, 64);
   const planeMat = new THREE.MeshStandardMaterial({
     color: 0x1D9E75, transparent: true, opacity: 0.25, side: THREE.DoubleSide, depthWrite: false,
@@ -396,7 +381,7 @@ document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", (
   update(currentBeta);
 
   const camTarget = new THREE.Vector3(0, 0, 0);
-  let camRadius = H_CONE * 2.0, camPhi = 1.15, camThetaAng = 0.9;
+  let camRadius = H_CONE * 3.0, camPhi = 1.15, camThetaAng = 0.9;
   function updateCameraPosition() {
     const x = camTarget.x + camRadius * Math.sin(camPhi) * Math.cos(camThetaAng);
     const y = camTarget.y + camRadius * Math.cos(camPhi);
@@ -602,6 +587,25 @@ document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", (
   const markerT2 = makeMarker(0xF0A17E);
   const markerP = makeMarker(0xE24B4A);
 
+  function makeTextSprite(text, color) {
+    const canvas = document.createElement("canvas");
+    canvas.width = 64;
+    canvas.height = 64;
+    const ctx = canvas.getContext("2d");
+    ctx.font = "bold 44px sans-serif";
+    ctx.fillStyle = color;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, 32, 32);
+    const texture = new THREE.CanvasTexture(canvas);
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, depthTest: false }));
+    sprite.scale.set(markerRadius * 3.5, markerRadius * 3.5, 1);
+    scene.add(sprite);
+    return sprite;
+  }
+  const labelP = makeTextSprite("P", "#E24B4A");
+  const labelPOffset = new THREE.Vector3(0, markerRadius * 2.5, 0);
+
   function makeLine(color) {
     const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineBasicMaterial({ color, linewidth: 2 }));
     scene.add(line);
@@ -632,6 +636,7 @@ document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", (
     const { T1, T2 } = tangentPoints(theta);
     const Pv = v3(P), T1v = v3(T1), T2v = v3(T2), F1v = v3(F1), F2v = v3(F2);
     markerP.position.copy(Pv);
+    labelP.position.copy(Pv).add(labelPOffset);
     markerT1.position.copy(T1v);
     markerT2.position.copy(T2v);
     updateLine(linePF1, Pv, F1v);
@@ -753,35 +758,23 @@ function addDevRecordRow() {
   const table = document.getElementById("dev-record-table");
   const i = devRecordRows;
   const tr = document.createElement("tr");
-  tr.innerHTML = `
-    <td><input style="width:100px" id="dev-rec-desc-${i}"></td>
-    <td><input style="width:55px" id="dev-rec-pf-${i}"></td>
-    <td><input style="width:55px" id="dev-rec-pfp-${i}"></td>
-    <td><input style="width:55px" id="dev-rec-sum-${i}"></td>
-  `;
+  tr.innerHTML = `<td><input style="width:80px" id="dev-rec-sum-${i}"></td>`;
   table.appendChild(tr);
   devRecordRows++;
 }
 function recordCurrentDevValues() {
   const vals = window.getDevPFValues();
+  const sum = (vals.pf + vals.pfPrime).toFixed(2);
   for (let i = 0; i < devRecordRows; i++) {
-    const descEl = document.getElementById("dev-rec-desc-" + i);
-    if (descEl && descEl.value === "") {
-      document.getElementById("dev-rec-pf-" + i).value = vals.pf.toFixed(2);
-      document.getElementById("dev-rec-pfp-" + i).value = vals.pfPrime.toFixed(2);
-      document.getElementById("dev-rec-sum-" + i).value = (vals.pf + vals.pfPrime).toFixed(2);
-      descEl.value = "기록 " + (i + 1);
+    const sumEl = document.getElementById("dev-rec-sum-" + i);
+    if (sumEl && sumEl.value === "") {
+      sumEl.value = sum;
       return;
     }
   }
   // No empty row found; create a new one and fill it
   addDevRecordRow();
-  const newRowIdx = devRecordRows - 1;
-  const descEl = document.getElementById("dev-rec-desc-" + newRowIdx);
-  document.getElementById("dev-rec-pf-" + newRowIdx).value = vals.pf.toFixed(2);
-  document.getElementById("dev-rec-pfp-" + newRowIdx).value = vals.pfPrime.toFixed(2);
-  document.getElementById("dev-rec-sum-" + newRowIdx).value = (vals.pf + vals.pfPrime).toFixed(2);
-  descEl.value = "기록 " + (newRowIdx + 1);
+  document.getElementById("dev-rec-sum-" + (devRecordRows - 1)).value = sum;
 }
 const devQuizProblems = [
   { level: "하", q: "타원 위의 한 점 P에 대해 PF=3, PF+PF′=10일 때, PF′의 값을 구하시오.",
