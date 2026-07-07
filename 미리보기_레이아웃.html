@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>미리보기 - 단델린구 1차시 수업웹페이지 레이아웃</title>
+<style>
+  :root {
+    --cone: #7F77DD;
+    --plane: #1D9E75;
+    --sphere1: #3B8BD4;
+    --sphere2: #D85A30;
+    --focus: #BA7517;
+    --pointP: #E24B4A;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: "Malgun Gothic", sans-serif;
+    background: #f5f7fa;
+    color: #2c3e50;
+    height: 100%;
+  }
+  #notice {
+    background: #fff3cd;
+    color: #7a5b00;
+    text-align: center;
+    padding: 8px;
+    font-size: 13px;
+    font-weight: bold;
+  }
+  #tabbar {
+    display: flex;
+    gap: 8px;
+    padding: 12px 16px;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    background: #eef1f5;
+    color: #2c3e50;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: #2c3e50;
+    color: #fff;
+  }
+  .section {
+    display: none;
+    padding: 20px;
+    height: calc(100vh - 120px);
+  }
+  .section.active { display: flex; gap: 20px; }
+
+  .widget-box {
+    flex: 1.4;
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 15px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .widget-box .legend {
+    position: absolute;
+    top: 12px; left: 12px;
+    background: rgba(255,255,255,0.92);
+    color: #2c3e50;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 12px;
+    text-align: left;
+    line-height: 1.6;
+  }
+  .dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; }
+
+  .side-panel {
+    flex: 1;
+    background: #fff;
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    overflow-y: auto;
+  }
+  .side-panel h2 { margin-top: 0; font-size: 20px; }
+  .side-panel textarea {
+    width: 100%; min-height: 70px; border-radius: 8px;
+    border: 1px solid #ddd; padding: 8px; font-family: inherit; font-size: 14px;
+  }
+  .next-btn {
+    margin-top: 16px; padding: 10px 20px; border: none; border-radius: 8px;
+    background: #2c3e50; color: #fff; font-weight: bold; cursor: pointer;
+  }
+
+  table.record { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+  table.record th, table.record td { border: 1px solid #ddd; padding: 6px; text-align: center; }
+  .step-indicator { font-weight: bold; color: #888; margin-bottom: 8px; }
+  .step-nav { display:flex; gap:8px; margin-top:14px; }
+  .step-nav button { flex:1; padding: 8px; border-radius:8px; border:1px solid #ccc; background:#f5f7fa; cursor:pointer; }
+
+  .toggle-btn {
+    padding: 8px 14px; border-radius: 20px; border: 1px solid #BA7517;
+    background: #fff; color: #BA7517; font-weight: bold; cursor: pointer; font-size: 13px;
+  }
+  .toggle-btn.on { background: #BA7517; color: #fff; }
+
+  .hud-mock {
+    position: absolute; bottom: 12px; right: 12px;
+    background: rgba(255,255,255,0.94); border-radius: 10px; padding: 10px 14px;
+    font-size: 13px; color:#2c3e50; text-align:left;
+  }
+</style>
+</head>
+<body>
+
+<div id="notice">⚠ 미리보기용 레이아웃입니다 — 3D 위젯 자리는 색상 박스로만 표시했습니다. 탭/버튼 동작만 확인해 주세요.</div>
+
+<div id="tabbar">
+  <button class="tab-btn active" data-tab="intro">도입 (10분)</button>
+  <button class="tab-btn" data-tab="dev">전개 (30분)</button>
+  <button class="tab-btn" data-tab="wrap">정리 (10분)</button>
+</div>
+
+<!-- 도입 -->
+<div class="section active" id="intro">
+  <div class="widget-box" style="background: linear-gradient(135deg, var(--cone), var(--plane));">
+    <div class="legend">
+      <div><span class="dot" style="background:var(--cone)"></span>원뿔</div>
+      <div><span class="dot" style="background:var(--plane)"></span>절단평면</div>
+    </div>
+    [ 원뿔 단면 관찰 위젯 자리 ]<br>β 슬라이더로 단면 모양 변화 관찰
+  </div>
+  <div class="side-panel">
+    <h2>원뿔을 자르면 어떤 단면이 나올까?</h2>
+    <p>평면의 기울기에 따라 단면의 모양이 어떻게 달라질지 예상해 보세요.</p>
+    <textarea placeholder="학생 예상을 입력하세요..."></textarea>
+    <br>
+    <button class="next-btn" onclick="goTab('dev')">전개 단계로 →</button>
+  </div>
+</div>
+
+<!-- 전개 -->
+<div class="section" id="dev">
+  <div class="widget-box" style="background: linear-gradient(135deg, var(--sphere1), var(--sphere2));">
+    <div class="legend">
+      <div><span class="dot" style="background:var(--sphere1)"></span>구1</div>
+      <div><span class="dot" style="background:var(--sphere2)"></span>구2</div>
+      <div><span class="dot" style="background:var(--focus)"></span>초점 F, F′</div>
+      <div><span class="dot" style="background:var(--pointP)"></span>점 P (드래그 가능)</div>
+    </div>
+    [ 단델린구 확장 위젯 자리 ]<br>점 P를 타원 위에서 드래그
+    <div style="margin-top:14px;">
+      <button class="toggle-btn" id="tglBtn" onclick="toggleTangent()">접선 PT, PT′ 보기</button>
+    </div>
+    <div class="hud-mock">
+      PF = 5.32&nbsp;&nbsp;&nbsp;PF′ = 3.71<br>
+      <b>PF + PF′ = 9.03</b>
+      <div id="tglInfo" style="display:none; margin-top:6px; color:#BA7517;">
+        PT = 5.32, PT′ = 3.71<br>(PF=PT, PF′=PT′)
+      </div>
+    </div>
+  </div>
+  <div class="side-panel">
+    <div class="step-indicator" id="stepIndicator">1 / 4</div>
+    <div id="stepContent"></div>
+    <div class="step-nav">
+      <button onclick="prevStep()">← 이전</button>
+      <button onclick="nextStep()">다음 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- 정리 -->
+<div class="section" id="wrap">
+  <div class="side-panel" style="flex:1; margin: 0 auto; max-width: 700px;">
+    <h2>타원의 정의 진술하기</h2>
+    <p>지금까지 관찰한 내용을 종합하여 정의를 서술해 보세요.</p>
+    <p>"타원이란 ______________________________ 이다."</p>
+    <textarea style="min-height:90px;"></textarea>
+    <br>
+    <button class="next-btn" onclick="document.getElementById('formalDef').style.display='block'">정의 확인</button>
+    <div id="formalDef" style="display:none; margin-top:14px; padding:12px; background:#f0f4f8; border-radius:8px;">
+      <b>교과서 정의:</b> 타원은 평면 위의 두 정점(초점)으로부터의 거리의 합이 일정한 점들의 자취이다.
+    </div>
+  </div>
+</div>
+
+<script>
+function goTab(name) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('.section').forEach(s => s.classList.toggle('active', s.id === name));
+}
+document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => goTab(b.dataset.tab)));
+
+let tangentOn = false;
+function toggleTangent() {
+  tangentOn = !tangentOn;
+  document.getElementById('tglBtn').classList.toggle('on', tangentOn);
+  document.getElementById('tglInfo').style.display = tangentOn ? 'block' : 'none';
+}
+
+const steps = [
+  `<b>1단계.</b> 점 P를 여러 번 옮겨보며 PF, PF′ 값을 최소 3번 기록해보세요.
+   <table class="record">
+     <tr><th>P의 위치 설명</th><th>PF</th><th>PF′</th><th>PF+PF′</th></tr>
+     <tr><td><input style="width:90px"></td><td><input style="width:50px"></td><td><input style="width:50px"></td><td><input style="width:50px"></td></tr>
+     <tr><td><input style="width:90px"></td><td><input style="width:50px"></td><td><input style="width:50px"></td><td><input style="width:50px"></td></tr>
+     <tr><td><input style="width:90px"></td><td><input style="width:50px"></td><td><input style="width:50px"></td><td><input style="width:50px"></td></tr>
+   </table>
+   <button style="margin-top:8px;">+ 행 추가</button>
+   <button style="margin-top:8px;">현재 값 기록</button>`,
+  `<b>2단계.</b> PF+PF′ 값에서 발견한 규칙을 한 문장으로 써보세요.<br><textarea></textarea>`,
+  `<b>3단계.</b> 접선 PT, PT′를 켜고, PF=PT, PF′=PT′인 이유를 구의 접선 성질과 연결지어 설명해보세요.<br><textarea></textarea>`,
+  `<b>4단계.</b> 왜 PF+PF′ = PT+PT′ = RR′(구 사이 거리)로 항상 일정한지 정리해보세요.<br><textarea></textarea>`
+];
+let stepIdx = 0;
+function renderStep() {
+  document.getElementById('stepIndicator').textContent = (stepIdx+1) + ' / ' + steps.length;
+  document.getElementById('stepContent').innerHTML = steps[stepIdx];
+}
+function nextStep() { stepIdx = Math.min(steps.length - 1, stepIdx + 1); renderStep(); }
+function prevStep() { stepIdx = Math.max(0, stepIdx - 1); renderStep(); }
+renderStep();
+</script>
+
+</body>
+</html>
