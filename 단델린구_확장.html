@@ -91,11 +91,14 @@
 
 <div id="hud">
   <h2>단델린의 구 &mdash; 점 P 탐구</h2>
-  <div class="row"><span><span class="legend-dot" style="background:#e63946"></span>PF1</span><span id="val-pf1" class="red">-</span></div>
-  <div class="row"><span><span class="legend-dot" style="background:#e63946"></span>PT1</span><span id="val-pt1" class="red">-</span></div>
-  <div class="row" style="margin-top:8px"><span><span class="legend-dot" style="background:#1d6fb8"></span>PF2</span><span id="val-pf2" class="blue">-</span></div>
-  <div class="row"><span><span class="legend-dot" style="background:#1d6fb8"></span>PT2</span><span id="val-pt2" class="blue">-</span></div>
-  <div class="row sum"><span>PF1 + PF2</span><span id="val-sum">-</span></div>
+  <div class="row"><span><span class="legend-dot" style="background:#BA7517"></span>PF</span><span id="val-pf" class="red">-</span></div>
+  <div class="row"><span><span class="legend-dot" style="background:#BA7517"></span>PF&prime;</span><span id="val-pfp" class="blue">-</span></div>
+  <div class="row sum"><span>PF + PF&prime;</span><span id="val-sum">-</span></div>
+  <div id="tangent-extra" style="display:none;">
+    <div class="row" style="margin-top:8px"><span><span class="legend-dot" style="background:#8FC1E8"></span>PT</span><span id="val-pt" class="red">-</span></div>
+    <div class="row"><span><span class="legend-dot" style="background:#F0A17E"></span>PT&prime;</span><span id="val-ptp" class="blue">-</span></div>
+    <div class="row" style="font-size:12px;color:#666;margin-top:4px;">PF = PT, PF&prime; = PT&prime;</div>
+  </div>
 </div>
 
 <div id="help">
@@ -424,10 +427,10 @@ const linePT2 = makeLine(0xF0A17E);
    ========================================================================= */
 let currentTheta = Math.PI / 4;
 
-const elPF1 = document.getElementById("val-pf1");
-const elPF2 = document.getElementById("val-pf2");
-const elPT1 = document.getElementById("val-pt1");
-const elPT2 = document.getElementById("val-pt2");
+const elPF1 = document.getElementById("val-pf");
+const elPF2 = document.getElementById("val-pfp");
+const elPT1 = document.getElementById("val-pt");
+const elPT2 = document.getElementById("val-ptp");
 const elSum = document.getElementById("val-sum");
 
 function updateP(theta) {
@@ -448,11 +451,11 @@ function updateP(theta) {
   const PF1 = dist3(P, F1), PF2 = dist3(P, F2);
   const PT1 = dist3(P, T1), PT2 = dist3(P, T2);
 
-  elPF1.textContent = PF1.toFixed(3);
-  elPF2.textContent = PF2.toFixed(3);
-  elPT1.textContent = PT1.toFixed(3);
-  elPT2.textContent = PT2.toFixed(3);
-  elSum.textContent = (PF1 + PF2).toFixed(3);
+  elPF1.textContent = PF1.toFixed(2);
+  elPF2.textContent = PF2.toFixed(2);
+  elPT1.textContent = PT1.toFixed(2);
+  elPT2.textContent = PT2.toFixed(2);
+  elSum.textContent = (PF1 + PF2).toFixed(2);
 }
 
 updateP(currentTheta);
