@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>단델린의 구로 배우는 타원의 정의 - 1차시</title>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    font-family: "Malgun Gothic", sans-serif;
+    background: #f5f7fa; color: #2c3e50;
+  }
+  #tabbar {
+    display: flex; gap: 8px; padding: 10px 16px;
+    background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    position: sticky; top: 0; z-index: 10;
+  }
+  .tab-btn {
+    flex: 1; padding: 12px; border: none; border-radius: 10px;
+    background: #eef1f5; color: #2c3e50; font-size: 15px; font-weight: bold; cursor: pointer;
+  }
+  .tab-btn.active { background: #2c3e50; color: #fff; }
+  .page-section {
+    display: none;
+    padding: 16px;
+    height: calc(100vh - 68px);
+    gap: 16px;
+  }
+  .page-section.active { display: flex; }
+  @media (max-width: 900px) {
+    .page-section.active { flex-direction: column; height: auto; min-height: calc(100vh - 68px); }
+  }
+  .widget-pane { flex: 1.4; position: relative; border-radius: 14px; overflow: hidden; background: #eef1f5; min-height: 320px; }
+  .side-panel {
+    flex: 1; background: #fff; border-radius: 14px; padding: 20px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06); overflow-y: auto;
+  }
+  .side-panel h2 { margin-top: 0; font-size: 20px; }
+  .side-panel textarea {
+    width: 100%; min-height: 70px; border-radius: 8px;
+    border: 1px solid #ddd; padding: 8px; font-family: inherit; font-size: 14px;
+  }
+  .next-btn {
+    margin-top: 16px; padding: 10px 20px; border: none; border-radius: 8px;
+    background: #2c3e50; color: #fff; font-weight: bold; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<div id="tabbar">
+  <button class="tab-btn active" data-tab="intro">도입 (10분)</button>
+  <button class="tab-btn" data-tab="dev">전개 (30분)</button>
+  <button class="tab-btn" data-tab="wrap">정리 (10분)</button>
+</div>
+
+<section class="page-section active" id="intro">
+  <!-- INTRO_WIDGET -->
+  <!-- INTRO_PANEL -->
+</section>
+
+<section class="page-section" id="dev">
+  <!-- DEV_WIDGET -->
+  <!-- DEV_PANEL -->
+</section>
+
+<section class="page-section" id="wrap">
+  <!-- WRAP_PANEL -->
+</section>
+
+<script>
+"use strict";
+const scenes = {}; // name -> { pause(), resume() }
+
+function goTab(name) {
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+  document.querySelectorAll(".page-section").forEach(s => s.classList.toggle("active", s.id === name));
+  Object.keys(scenes).forEach(key => {
+    if (key === name) scenes[key].resume();
+    else scenes[key].pause();
+  });
+  window.dispatchEvent(new Event("resize"));
+}
+document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => goTab(b.dataset.tab)));
+</script>
+
+</body>
+</html>
