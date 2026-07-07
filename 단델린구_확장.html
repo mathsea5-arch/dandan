@@ -103,7 +103,12 @@
 
 <div id="help">
   마우스 드래그: 시점 회전&nbsp;&nbsp;/&nbsp;&nbsp;스크롤: 확대·축소<br>
-  <span style="color:#2ecc71; font-weight:bold;">초록색 점 P</span>를 드래그하면 타원 위를 따라 이동합니다.
+  <span style="color:#E24B4A; font-weight:bold;">빨간색 점 P</span>를 드래그하면 타원 위를 따라 이동합니다.
+</div>
+
+<div id="tangent-panel" style="position:fixed; bottom:16px; right:16px; background:rgba(255,255,255,0.94); border-radius:10px; padding:12px 16px; max-width:280px; box-shadow:0 4px 12px rgba(0,0,0,0.1); font-size:13px; color:#555;">
+  <button id="tangent-toggle-btn" onclick="toggleTangent()" style="padding:8px 14px; border-radius:20px; border:1px solid #BA7517; background:#fff; color:#BA7517; font-weight:bold; cursor:pointer; font-size:13px;">접선 PT, PT&prime; 보기</button>
+  <div style="margin-top:8px;">구 밖의 한 점에서 그은 두 접선의 길이는 같습니다. (PF=PT, PF&prime;=PT&prime;)</div>
 </div>
 
 <script>
@@ -459,6 +464,26 @@ function updateP(theta) {
 }
 
 updateP(currentTheta);
+
+let tangentVisible = false;
+linePT1.visible = false;
+linePT2.visible = false;
+markerT1.visible = false;
+markerT2.visible = false;
+document.getElementById("tangent-extra").style.display = "none";
+
+function toggleTangent() {
+  tangentVisible = !tangentVisible;
+  linePT1.visible = tangentVisible;
+  linePT2.visible = tangentVisible;
+  markerT1.visible = tangentVisible;
+  markerT2.visible = tangentVisible;
+  document.getElementById("tangent-extra").style.display = tangentVisible ? "block" : "none";
+  const btn = document.getElementById("tangent-toggle-btn");
+  btn.textContent = tangentVisible ? "접선 PT, PT′ 숨기기" : "접선 PT, PT′ 보기";
+  btn.style.background = tangentVisible ? "#BA7517" : "#fff";
+  btn.style.color = tangentVisible ? "#fff" : "#BA7517";
+}
 
 /* =========================================================================
    6. 카메라 컨트롤 (수동 구현: 드래그 회전 / 휠 확대축소) + 점 P 드래그
