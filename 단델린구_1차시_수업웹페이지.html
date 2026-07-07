@@ -77,7 +77,21 @@
 </section>
 
 <section class="page-section" id="dev">
-  <!-- DEV_WIDGET -->
+  <div class="widget-pane" id="dev-widget-pane">
+    <div id="dev-canvas-container" style="position:absolute; inset:0;"></div>
+    <div style="position:absolute; top:12px; left:12px; background:rgba(255,255,255,0.94); border-radius:10px; padding:12px 16px; font-size:13px;">
+      <div class="row"><span>PF</span> <b id="dev-val-pf">-</b></div>
+      <div class="row"><span>PF&prime;</span> <b id="dev-val-pfp">-</b></div>
+      <div class="row" style="font-weight:bold; margin-top:4px;">PF+PF&prime; = <span id="dev-val-sum">-</span></div>
+      <div id="dev-tangent-extra" style="display:none; margin-top:6px; color:#BA7517;">
+        PT=<span id="dev-val-pt">-</span>, PT&prime;=<span id="dev-val-ptp">-</span><br>(PF=PT, PF&prime;=PT&prime;)
+      </div>
+    </div>
+    <div style="position:absolute; bottom:12px; left:12px; background:rgba(255,255,255,0.94); border-radius:10px; padding:10px 14px; max-width:260px; font-size:12px; color:#555;">
+      <button id="dev-tangent-toggle-btn" onclick="toggleDevTangent()" style="padding:6px 12px; border-radius:20px; border:1px solid #BA7517; background:#fff; color:#BA7517; font-weight:bold; cursor:pointer;">접선 PT, PT&prime; 보기</button>
+      <div style="margin-top:6px;">구 밖의 한 점에서 그은 두 접선의 길이는 같습니다.</div>
+    </div>
+  </div>
   <!-- DEV_PANEL -->
 </section>
 
@@ -355,6 +369,274 @@ document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", (
   scenes.intro = {
     pause() { introActive = false; },
     resume() { if (!introActive) { introActive = true; animate(); } },
+  };
+})();
+
+(function initDevScene() {
+  const ALPHA_DEG = 30, BETA_DEG = 55, D0 = 4;
+  const alpha = ALPHA_DEG * Math.PI / 180, beta = BETA_DEG * Math.PI / 180;
+  const planeNormal = { x: Math.cos(beta), y: 0, z: Math.sin(beta) };
+  const planeConst = Math.sin(beta) * D0;
+
+  function planeResidual(p) { return planeNormal.x * p.x + planeNormal.y * p.y + planeNormal.z * p.z + planeConst; }
+  function ellipsePoint(theta) {
+    const denom = Math.sin(beta) - Math.tan(alpha) * Math.cos(beta) * Math.cos(theta);
+    const t = (Math.sin(beta) * D0) / denom;
+    const r = t * Math.tan(alpha);
+    return { x: r * Math.cos(theta), y: r * Math.sin(theta), z: -t, t, theta };
+  }
+  function generatorDir(theta) {
+    return { x: Math.sin(alpha) * Math.cos(theta), y: Math.sin(alpha) * Math.sin(theta), z: -Math.cos(alpha) };
+  }
+  function computeSpheres() {
+    const sa = Math.sin(alpha), sb = Math.sin(beta);
+    const h1 = (sb * D0) / (sa + sb), h2 = (sb * D0) / (sb - sa);
+    return {
+      s1: { h: h1, center: { x: 0, y: 0, z: -h1 }, radius: h1 * sa },
+      s2: { h: h2, center: { x: 0, y: 0, z: -h2 }, radius: h2 * sa },
+    };
+  }
+  const { s1, s2 } = computeSpheres();
+  function projectOntoPlane(p) {
+    const d = planeResidual(p);
+    return { x: p.x - d * planeNormal.x, y: p.y - d * planeNormal.y, z: p.z - d * planeNormal.z };
+  }
+  const F1 = projectOntoPlane(s1.center), F2 = projectOntoPlane(s2.center);
+  function tangentPoints(theta) {
+    const dir = generatorDir(theta);
+    const sT1 = s1.h * Math.cos(alpha), sT2 = s2.h * Math.cos(alpha);
+    return { T1: { x: sT1 * dir.x, y: sT1 * dir.y, z: sT1 * dir.z }, T2: { x: sT2 * dir.x, y: sT2 * dir.y, z: sT2 * dir.z } };
+  }
+  function dist3(a, b) { return Math.sqrt((a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2); }
+
+  function v3(p) { return new THREE.Vector3(p.x, p.z, p.y); }
+  const H_CONE = (s2.h + s2.radius) * 1.25;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xf5f7fa);
+  const container = document.getElementById("dev-canvas-container");
+  const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(window.devicePixelRatio);
+  renderer.setSize(container.clientWidth, container.clientHeight);
+  container.appendChild(renderer.domElement);
+
+  scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+  const dirLight1 = new THREE.DirectionalLight(0xffffff, 0.7);
+  dirLight1.position.set(6, 10, 8);
+  scene.add(dirLight1);
+  const dirLight2 = new THREE.DirectionalLight(0xffffff, 0.35);
+  dirLight2.position.set(-6, -4, -8);
+  scene.add(dirLight2);
+
+  function buildConeGeometry(radialSeg) {
+    const positions = [v3({ x: 0, y: 0, z: 0 })];
+    for (let i = 0; i <= radialSeg; i++) {
+      const theta = (i / radialSeg) * 2 * Math.PI;
+      const r = H_CONE * Math.tan(alpha);
+      positions.push(v3({ x: r * Math.cos(theta), y: r * Math.sin(theta), z: -H_CONE }));
+    }
+    const verts = [];
+    positions.forEach((p) => verts.push(p.x, p.y, p.z));
+    const indices = [];
+    for (let i = 1; i <= radialSeg; i++) indices.push(0, i, i + 1);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(verts, 3));
+    geo.setIndex(indices);
+    geo.computeVertexNormals();
+    return geo;
+  }
+  const coneMat = new THREE.MeshStandardMaterial({ color: 0x7F77DD, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false, roughness: 0.6 });
+  scene.add(new THREE.Mesh(buildConeGeometry(64), coneMat));
+
+  const generatorGroup = new THREE.Group();
+  const genMat = new THREE.LineBasicMaterial({ color: 0x8a99a8, transparent: true, opacity: 0.5 });
+  for (let i = 0; i < 16; i++) {
+    const theta = (i / 16) * 2 * Math.PI;
+    const r = H_CONE * Math.tan(alpha);
+    const base = v3({ x: r * Math.cos(theta), y: r * Math.sin(theta), z: -H_CONE });
+    generatorGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([v3({ x: 0, y: 0, z: 0 }), base]), genMat));
+  }
+  scene.add(generatorGroup);
+  {
+    const pts = [];
+    for (let i = 0; i <= 64; i++) {
+      const theta = (i / 64) * 2 * Math.PI;
+      const r = H_CONE * Math.tan(alpha);
+      pts.push(v3({ x: r * Math.cos(theta), y: r * Math.sin(theta), z: -H_CONE }));
+    }
+    scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), genMat));
+  }
+
+  let planeRadius = 0;
+  const ellipsePts3D = [];
+  for (let i = 0; i <= 200; i++) {
+    const theta = (i / 200) * 2 * Math.PI;
+    const p = ellipsePoint(theta);
+    ellipsePts3D.push(v3(p));
+    planeRadius = Math.max(planeRadius, Math.sqrt(p.x * p.x + p.y * p.y + (p.z + D0) ** 2));
+  }
+  planeRadius *= 1.2;
+  const planeMat = new THREE.MeshStandardMaterial({ color: 0x1D9E75, transparent: true, opacity: 0.25, side: THREE.DoubleSide, depthWrite: false });
+  const planeMesh = new THREE.Mesh(new THREE.CircleGeometry(planeRadius, 64), planeMat);
+  const threeNormal = v3(planeNormal).normalize();
+  planeMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), threeNormal);
+  planeMesh.position.copy(v3({ x: 0, y: 0, z: -D0 }));
+  scene.add(planeMesh);
+  const mathPlane = new THREE.Plane(threeNormal.clone(), planeConst);
+
+  scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(ellipsePts3D), new THREE.LineBasicMaterial({ color: 0x2c3e50, linewidth: 2 })));
+
+  function addSphere(sphereData, color) {
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(sphereData.radius, 32, 24), new THREE.MeshStandardMaterial({ color, transparent: true, opacity: 0.32, depthWrite: false, roughness: 0.4 }));
+    mesh.position.copy(v3(sphereData.center));
+    scene.add(mesh);
+  }
+  addSphere(s1, 0x3B8BD4);
+  addSphere(s2, 0xD85A30);
+
+  const markerRadius = Math.max(0.09, H_CONE * 0.015);
+  function makeMarker(color) {
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(markerRadius, 20, 16), new THREE.MeshStandardMaterial({ color, roughness: 0.3 }));
+    scene.add(mesh);
+    return mesh;
+  }
+  const markerF1 = makeMarker(0xBA7517); markerF1.position.copy(v3(F1));
+  const markerF2 = makeMarker(0xBA7517); markerF2.position.copy(v3(F2));
+  const markerT1 = makeMarker(0x8FC1E8);
+  const markerT2 = makeMarker(0xF0A17E);
+  const markerP = makeMarker(0xE24B4A);
+
+  function makeLine(color) {
+    const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineBasicMaterial({ color, linewidth: 2 }));
+    scene.add(line);
+    return line;
+  }
+  function updateLine(line, a, b) {
+    const pos = line.geometry.attributes.position;
+    pos.setXYZ(0, a.x, a.y, a.z);
+    pos.setXYZ(1, b.x, b.y, b.z);
+    pos.needsUpdate = true;
+  }
+  const linePF1 = makeLine(0xBA7517);
+  const linePF2 = makeLine(0xBA7517);
+  const linePT1 = makeLine(0x8FC1E8);
+  const linePT2 = makeLine(0xF0A17E);
+
+  let currentTheta = Math.PI / 4;
+  let lastPF = 0, lastPFp = 0;
+  const elPF1 = document.getElementById("dev-val-pf");
+  const elPF2 = document.getElementById("dev-val-pfp");
+  const elPT1 = document.getElementById("dev-val-pt");
+  const elPT2 = document.getElementById("dev-val-ptp");
+  const elSum = document.getElementById("dev-val-sum");
+
+  function updateP(theta) {
+    currentTheta = theta;
+    const P = ellipsePoint(theta);
+    const { T1, T2 } = tangentPoints(theta);
+    const Pv = v3(P), T1v = v3(T1), T2v = v3(T2), F1v = v3(F1), F2v = v3(F2);
+    markerP.position.copy(Pv);
+    markerT1.position.copy(T1v);
+    markerT2.position.copy(T2v);
+    updateLine(linePF1, Pv, F1v);
+    updateLine(linePF2, Pv, F2v);
+    updateLine(linePT1, Pv, T1v);
+    updateLine(linePT2, Pv, T2v);
+    const PF1 = dist3(P, F1), PF2 = dist3(P, F2);
+    const PT1 = dist3(P, T1), PT2 = dist3(P, T2);
+    lastPF = PF1; lastPFp = PF2;
+    elPF1.textContent = PF1.toFixed(2);
+    elPF2.textContent = PF2.toFixed(2);
+    elPT1.textContent = PT1.toFixed(2);
+    elPT2.textContent = PT2.toFixed(2);
+    elSum.textContent = (PF1 + PF2).toFixed(2);
+  }
+  updateP(currentTheta);
+
+  let devTangentVisible = false;
+  linePT1.visible = false; linePT2.visible = false;
+  markerT1.visible = false; markerT2.visible = false;
+  window.toggleDevTangent = function toggleDevTangent() {
+    devTangentVisible = !devTangentVisible;
+    linePT1.visible = devTangentVisible;
+    linePT2.visible = devTangentVisible;
+    markerT1.visible = devTangentVisible;
+    markerT2.visible = devTangentVisible;
+    document.getElementById("dev-tangent-extra").style.display = devTangentVisible ? "block" : "none";
+    const btn = document.getElementById("dev-tangent-toggle-btn");
+    btn.textContent = devTangentVisible ? "접선 PT, PT′ 숨기기" : "접선 PT, PT′ 보기";
+    btn.style.background = devTangentVisible ? "#BA7517" : "#fff";
+    btn.style.color = devTangentVisible ? "#fff" : "#BA7517";
+  };
+
+  window.getDevPFValues = function getDevPFValues() {
+    return { pf: lastPF, pfPrime: lastPFp };
+  };
+
+  const camTarget = v3({ x: 0, y: 0, z: -H_CONE * 0.55 });
+  let camRadius = H_CONE * 1.6, camPhi = 1.1, camThetaAng = 0.9;
+  function updateCameraPosition() {
+    const x = camTarget.x + camRadius * Math.sin(camPhi) * Math.cos(camThetaAng);
+    const y = camTarget.y + camRadius * Math.cos(camPhi);
+    const z = camTarget.z + camRadius * Math.sin(camPhi) * Math.sin(camThetaAng);
+    camera.position.set(x, y, z);
+    camera.lookAt(camTarget);
+  }
+  updateCameraPosition();
+
+  const raycaster = new THREE.Raycaster();
+  const mouseNDC = new THREE.Vector2();
+  let mode = null, lastX = 0, lastY = 0;
+  function setMouseNDC(ev) {
+    const rect = renderer.domElement.getBoundingClientRect();
+    mouseNDC.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
+    mouseNDC.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
+  }
+  renderer.domElement.addEventListener("pointerdown", (ev) => {
+    setMouseNDC(ev);
+    raycaster.setFromCamera(mouseNDC, camera);
+    mode = raycaster.intersectObject(markerP).length > 0 ? "dragP" : "orbit";
+    lastX = ev.clientX; lastY = ev.clientY;
+    renderer.domElement.setPointerCapture(ev.pointerId);
+  });
+  renderer.domElement.addEventListener("pointermove", (ev) => {
+    if (mode === "orbit") {
+      const dx = ev.clientX - lastX, dy = ev.clientY - lastY;
+      lastX = ev.clientX; lastY = ev.clientY;
+      camThetaAng -= dx * 0.006;
+      camPhi = Math.min(Math.PI - 0.05, Math.max(0.05, camPhi - dy * 0.006));
+      updateCameraPosition();
+    } else if (mode === "dragP") {
+      setMouseNDC(ev);
+      raycaster.setFromCamera(mouseNDC, camera);
+      const hit = new THREE.Vector3();
+      if (raycaster.ray.intersectPlane(mathPlane, hit)) {
+        updateP(Math.atan2(hit.z, hit.x));
+      }
+    }
+  });
+  window.addEventListener("pointerup", () => { mode = null; });
+  renderer.domElement.addEventListener("wheel", (ev) => {
+    ev.preventDefault();
+    camRadius = Math.min(H_CONE * 5, Math.max(H_CONE * 0.6, camRadius * (ev.deltaY > 0 ? 1.08 : 0.92)));
+    updateCameraPosition();
+  }, { passive: false });
+  window.addEventListener("resize", () => {
+    camera.aspect = container.clientWidth / container.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(container.clientWidth, container.clientHeight);
+  });
+
+  let devActive = false;
+  function animate() {
+    if (!devActive) return;
+    requestAnimationFrame(animate);
+    renderer.render(scene, camera);
+  }
+  scenes.dev = {
+    pause() { devActive = false; },
+    resume() { if (!devActive) { devActive = true; animate(); } },
   };
 })();
 </script>
