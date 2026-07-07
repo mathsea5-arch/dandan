@@ -106,6 +106,10 @@
   .step-indicator { font-weight: bold; color: #888; margin-bottom: 8px; }
   .step-nav { display:flex; gap:8px; margin-top:14px; }
   .step-nav button { flex:1; padding: 8px; border-radius:8px; border:1px solid #ccc; background:#f5f7fa; cursor:pointer; }
+  .prob { border: 1px solid #e1e5ea; border-radius: 10px; padding: 10px 14px; margin: 10px 0; font-size: 13px; }
+  .prob p { margin: 0 0 8px; }
+  .prob input { width: 80px; padding: 4px; }
+  .prob .sol { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #ccc; color: #1d6fb8; }
 
   .toggle-btn {
     padding: 8px 14px; border-radius: 20px; border: 1px solid #BA7517;
@@ -220,7 +224,23 @@ const steps = [
    <button style="margin-top:8px;">현재 값 기록</button>`,
   `<b>2단계.</b> PF+PF′ 값에서 발견한 규칙을 한 문장으로 써보세요.<br><textarea></textarea>`,
   `<b>3단계.</b> 접선 PT, PT′를 켜고, PF=PT, PF′=PT′인 이유를 구의 접선 성질과 연결지어 설명해보세요.<br><textarea></textarea>`,
-  `<b>4단계.</b> 왜 PF+PF′ = PT+PT′ = RR′(구 사이 거리)로 항상 일정한지 정리해보세요.<br><textarea></textarea>`
+  `<b>4단계.</b> 왜 PF+PF′ = PT+PT′ = RR′(구 사이 거리)로 항상 일정한지 정리해보세요.<br><textarea></textarea>`,
+  `<b>5단계. 문제 풀이</b> — PF+PF′=2a 공식을 활용해 풀어보세요.
+   <div class="prob">
+     <p><b>[하]</b> 타원 위의 한 점 P에 대해 PF=3, PF+PF′=10일 때, PF′의 값을 구하시오.</p>
+     <input placeholder="답"> <button onclick="toggleSol('sol1')">해설 보기</button>
+     <div class="sol" id="sol1" style="display:none;">타원의 정의에 의해 PF+PF′는 일정하므로 PF′ = 10 − 3 = <b>7</b></div>
+   </div>
+   <div class="prob">
+     <p><b>[중]</b> 장축의 길이가 12, 두 초점 사이의 거리가 8인 타원이 있다. 이 타원 위의 한 점에서 두 초점까지의 거리의 합을 구하시오.</p>
+     <input placeholder="답"> <button onclick="toggleSol('sol2')">해설 보기</button>
+     <div class="sol" id="sol2" style="display:none;">거리의 합은 장축의 길이와 같으므로(2a=장축) 초점 사이 거리(8)는 무관, 답은 <b>12</b></div>
+   </div>
+   <div class="prob">
+     <p><b>[상]</b> 타원 위의 한 점 P에서 두 초점 F, F′까지의 거리가 각각 PF=7, PF′=5이다. 이 타원의 장축의 길이를 구하시오.</p>
+     <input placeholder="답"> <button onclick="toggleSol('sol3')">해설 보기</button>
+     <div class="sol" id="sol3" style="display:none;">2a = PF+PF′ = 7+5 = 12 이므로 장축의 길이는 <b>12</b></div>
+   </div>`
 ];
 let stepIdx = 0;
 function renderStep() {
@@ -229,6 +249,10 @@ function renderStep() {
 }
 function nextStep() { stepIdx = Math.min(steps.length - 1, stepIdx + 1); renderStep(); }
 function prevStep() { stepIdx = Math.max(0, stepIdx - 1); renderStep(); }
+function toggleSol(id) {
+  const el = document.getElementById(id);
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
 renderStep();
 </script>
 
