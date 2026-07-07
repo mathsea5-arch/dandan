@@ -92,7 +92,57 @@
       <div style="margin-top:6px;">구 밖의 한 점에서 그은 두 접선의 길이는 같습니다.</div>
     </div>
   </div>
-  <!-- DEV_PANEL -->
+  <div class="side-panel">
+    <div id="dev-step-indicator" style="font-weight:bold; color:#888; margin-bottom:8px;">1 / 5</div>
+
+    <div class="dev-step" data-step="0">
+      <b>1단계.</b> 점 P를 여러 번 옮겨보며 PF, PF&prime; 값을 최소 3번 기록해보세요.
+      <table style="width:100%; border-collapse:collapse; font-size:13px; margin-top:10px;" id="dev-record-table">
+        <tr><th>P의 위치 설명</th><th>PF</th><th>PF&prime;</th><th>PF+PF&prime;</th></tr>
+        <tr>
+          <td><input style="width:100px" id="dev-rec-desc-0"></td>
+          <td><input style="width:55px" id="dev-rec-pf-0"></td>
+          <td><input style="width:55px" id="dev-rec-pfp-0"></td>
+          <td><input style="width:55px" id="dev-rec-sum-0"></td>
+        </tr>
+        <tr>
+          <td><input style="width:100px" id="dev-rec-desc-1"></td>
+          <td><input style="width:55px" id="dev-rec-pf-1"></td>
+          <td><input style="width:55px" id="dev-rec-pfp-1"></td>
+          <td><input style="width:55px" id="dev-rec-sum-1"></td>
+        </tr>
+        <tr>
+          <td><input style="width:100px" id="dev-rec-desc-2"></td>
+          <td><input style="width:55px" id="dev-rec-pf-2"></td>
+          <td><input style="width:55px" id="dev-rec-pfp-2"></td>
+          <td><input style="width:55px" id="dev-rec-sum-2"></td>
+        </tr>
+      </table>
+      <button style="margin-top:8px;" onclick="addDevRecordRow()">+ 행 추가</button>
+      <button style="margin-top:8px;" onclick="recordCurrentDevValues()">현재 값 기록</button>
+    </div>
+
+    <div class="dev-step" data-step="1" style="display:none;">
+      <b>2단계.</b> PF+PF&prime; 값에서 발견한 규칙을 한 문장으로 써보세요.<br><textarea id="dev-rule-text"></textarea>
+    </div>
+
+    <div class="dev-step" data-step="2" style="display:none;">
+      <b>3단계.</b> 접선 PT, PT&prime;를 켜고, PF=PT, PF&prime;=PT&prime;인 이유를 구의 접선 성질과 연결지어 설명해보세요.<br><textarea id="dev-tangent-explain"></textarea>
+    </div>
+
+    <div class="dev-step" data-step="3" style="display:none;">
+      <b>4단계.</b> 왜 PF+PF&prime; = PT+PT&prime; = RR&prime;(구 사이 거리)로 항상 일정한지 정리해보세요.<br><textarea id="dev-summary-text"></textarea>
+    </div>
+
+    <div class="dev-step" data-step="4" style="display:none;">
+      <!-- DEV_STEP5 -->
+    </div>
+
+    <div style="display:flex; gap:8px; margin-top:14px;">
+      <button onclick="prevDevStep()" style="flex:1; padding:8px; border-radius:8px; border:1px solid #ccc; background:#f5f7fa; cursor:pointer;">&larr; 이전</button>
+      <button onclick="nextDevStep()" style="flex:1; padding:8px; border-radius:8px; border:1px solid #ccc; background:#f5f7fa; cursor:pointer;">다음 &rarr;</button>
+    </div>
+  </div>
 </section>
 
 <section class="page-section" id="wrap">
@@ -639,6 +689,48 @@ document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", (
     resume() { if (!devActive) { devActive = true; animate(); } },
   };
 })();
+
+let devStepIdx = 0;
+const devStepEls = Array.from(document.querySelectorAll(".dev-step"));
+
+function showDevStep(idx) {
+  devStepIdx = idx;
+  document.getElementById("dev-step-indicator").textContent = (devStepIdx + 1) + " / " + devStepEls.length;
+  devStepEls.forEach((el) => {
+    el.style.display = (parseInt(el.dataset.step, 10) === devStepIdx) ? "block" : "none";
+  });
+}
+function nextDevStep() { showDevStep(Math.min(devStepEls.length - 1, devStepIdx + 1)); }
+function prevDevStep() { showDevStep(Math.max(0, devStepIdx - 1)); }
+
+let devRecordRows = 3;
+function addDevRecordRow() {
+  const table = document.getElementById("dev-record-table");
+  const i = devRecordRows;
+  const tr = document.createElement("tr");
+  tr.innerHTML = `
+    <td><input style="width:100px" id="dev-rec-desc-${i}"></td>
+    <td><input style="width:55px" id="dev-rec-pf-${i}"></td>
+    <td><input style="width:55px" id="dev-rec-pfp-${i}"></td>
+    <td><input style="width:55px" id="dev-rec-sum-${i}"></td>
+  `;
+  table.appendChild(tr);
+  devRecordRows++;
+}
+function recordCurrentDevValues() {
+  const vals = window.getDevPFValues();
+  for (let i = 0; i < devRecordRows; i++) {
+    const descEl = document.getElementById("dev-rec-desc-" + i);
+    if (descEl && descEl.value === "") {
+      document.getElementById("dev-rec-pf-" + i).value = vals.pf.toFixed(2);
+      document.getElementById("dev-rec-pfp-" + i).value = vals.pfPrime.toFixed(2);
+      document.getElementById("dev-rec-sum-" + i).value = (vals.pf + vals.pfPrime).toFixed(2);
+      descEl.value = "기록 " + (i + 1);
+      return;
+    }
+  }
+}
+showDevStep(0);
 </script>
 
 </body>
