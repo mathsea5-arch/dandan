@@ -110,6 +110,8 @@
   .prob p { margin: 0 0 8px; }
   .prob input { width: 80px; padding: 4px; }
   .prob .sol { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #ccc; color: #1d6fb8; }
+  .prob.locked { color: #999; background: #f5f5f5; }
+  .quiz-msg { margin-left: 8px; font-size: 12px; font-weight: bold; }
 
   .toggle-btn {
     padding: 8px 14px; border-radius: 20px; border: 1px solid #BA7517;
@@ -195,6 +197,40 @@
     <div id="formalDef" style="display:none; margin-top:14px; padding:12px; background:#f0f4f8; border-radius:8px;">
       <b>교과서 정의:</b> 타원은 평면 위의 두 정점(초점)으로부터의 거리의 합이 일정한 점들의 자취이다.
     </div>
+
+    <hr style="margin:22px 0; border:none; border-top:1px solid #e1e5ea;">
+
+    <h2>개념 확인 미니퀴즈</h2>
+    <div class="prob">
+      <p><b>Q1.</b> 타원에는 초점이 2개 있다. (O / X)</p>
+      <button onclick="quizCheck(this,true)">O</button>
+      <button onclick="quizCheck(this,false)">X</button>
+      <span class="quiz-msg"></span>
+    </div>
+    <div class="prob">
+      <p><b>Q2.</b> 점 P가 타원 위 어디에 있든 PF+PF′ 값은 ___ .</p>
+      <button onclick="quizCheck(this,false)">변한다</button>
+      <button onclick="quizCheck(this,true)">일정하다</button>
+      <span class="quiz-msg"></span>
+    </div>
+    <div class="prob">
+      <p><b>Q3.</b> 구 밖의 한 점에서 그은 두 접선의 길이는 ___ .</p>
+      <button onclick="quizCheck(this,true)">같다</button>
+      <button onclick="quizCheck(this,false)">다르다</button>
+      <span class="quiz-msg"></span>
+    </div>
+
+    <hr style="margin:22px 0; border:none; border-top:1px solid #e1e5ea;">
+
+    <h2>실생활에서 타원 찾기</h2>
+    <p>타원의 반사 성질(한 초점에서 나온 빛/소리가 반드시 다른 초점으로 모임)은 실생활에서도 쓰입니다.</p>
+    <ul>
+      <li>속삭이는 갤러리(Whispering Gallery) — 한쪽 초점에서 속삭이면 반대편 초점에서 또렷하게 들림</li>
+      <li>신장결석 체외충격파 쇄석술 — 한 초점에서 쏜 충격파가 다른 초점(결석 위치)에 정확히 모임</li>
+      <li>행성의 타원 궤도 — 태양이 한 초점에 위치</li>
+    </ul>
+    <p>왜 이런 성질이 나타날지 오늘 배운 내용과 연결지어 한 줄로 적어보세요.</p>
+    <textarea style="min-height:70px;"></textarea>
   </div>
 </div>
 
@@ -225,34 +261,69 @@ const steps = [
   `<b>2단계.</b> PF+PF′ 값에서 발견한 규칙을 한 문장으로 써보세요.<br><textarea></textarea>`,
   `<b>3단계.</b> 접선 PT, PT′를 켜고, PF=PT, PF′=PT′인 이유를 구의 접선 성질과 연결지어 설명해보세요.<br><textarea></textarea>`,
   `<b>4단계.</b> 왜 PF+PF′ = PT+PT′ = RR′(구 사이 거리)로 항상 일정한지 정리해보세요.<br><textarea></textarea>`,
-  `<b>5단계. 문제 풀이</b> — PF+PF′=2a 공식을 활용해 풀어보세요.
-   <div class="prob">
-     <p><b>[하]</b> 타원 위의 한 점 P에 대해 PF=3, PF+PF′=10일 때, PF′의 값을 구하시오.</p>
-     <input placeholder="답"> <button onclick="toggleSol('sol1')">해설 보기</button>
-     <div class="sol" id="sol1" style="display:none;">타원의 정의에 의해 PF+PF′는 일정하므로 PF′ = 10 − 3 = <b>7</b></div>
-   </div>
-   <div class="prob">
-     <p><b>[중]</b> 장축의 길이가 12, 두 초점 사이의 거리가 8인 타원이 있다. 이 타원 위의 한 점에서 두 초점까지의 거리의 합을 구하시오.</p>
-     <input placeholder="답"> <button onclick="toggleSol('sol2')">해설 보기</button>
-     <div class="sol" id="sol2" style="display:none;">거리의 합은 장축의 길이와 같으므로(2a=장축) 초점 사이 거리(8)는 무관, 답은 <b>12</b></div>
-   </div>
-   <div class="prob">
-     <p><b>[상]</b> 타원 위의 한 점 P에서 두 초점 F, F′까지의 거리가 각각 PF=7, PF′=5이다. 이 타원의 장축의 길이를 구하시오.</p>
-     <input placeholder="답"> <button onclick="toggleSol('sol3')">해설 보기</button>
-     <div class="sol" id="sol3" style="display:none;">2a = PF+PF′ = 7+5 = 12 이므로 장축의 길이는 <b>12</b></div>
-   </div>`
+  null // 5단계는 renderQuizStep()이 동적으로 채움
 ];
+
+const quizProblems = [
+  { level: "하", q: "타원 위의 한 점 P에 대해 PF=3, PF+PF′=10일 때, PF′의 값을 구하시오.",
+    answer: 7, sol: "타원의 정의에 의해 PF+PF′는 일정하므로 PF′ = 10 − 3 = <b>7</b>" },
+  { level: "중", q: "장축의 길이가 12, 두 초점 사이의 거리가 8인 타원이 있다. 이 타원 위의 한 점에서 두 초점까지의 거리의 합을 구하시오.",
+    answer: 12, sol: "거리의 합은 장축의 길이와 같으므로(2a=장축) 초점 사이 거리(8)는 무관, 답은 <b>12</b>" },
+  { level: "상", q: "타원 위의 한 점 P에서 두 초점 F, F′까지의 거리가 각각 PF=7, PF′=5이다. 이 타원의 장축의 길이를 구하시오.",
+    answer: 12, sol: "2a = PF+PF′ = 7+5 = 12 이므로 장축의 길이는 <b>12</b>" }
+];
+const quizState = quizProblems.map(() => ({ attempts: 0, solved: false, revealed: false }));
+
+function renderQuizStep() {
+  let html = "<b>5단계. 문제 풀이</b> — PF+PF′=2a 공식을 활용해 순서대로 풀어보세요.";
+  quizProblems.forEach((p, i) => {
+    const prevDone = i === 0 || quizState[i-1].solved || quizState[i-1].revealed;
+    if (!prevDone) {
+      html += `<div class="prob locked">🔒 [${p.level}] 이전 문제를 해결하면 열립니다.</div>`;
+      return;
+    }
+    const done = quizState[i].solved || quizState[i].revealed;
+    html += `<div class="prob">
+      <p><b>[${p.level}]</b> ${p.q}</p>
+      ${done ? "" : `<input id="ans${i}" placeholder="답" onkeydown="if(event.key==='Enter')checkAnswer(${i})">
+        <button onclick="checkAnswer(${i})">확인</button> <span class="quiz-msg" id="msg${i}"></span>`}
+      ${done ? `<div class="sol">${quizState[i].solved ? "정답입니다! " : "정답 공개: "}${p.sol}</div>` : ""}
+    </div>`;
+  });
+  return html;
+}
+
+function checkAnswer(i) {
+  const input = document.getElementById("ans" + i);
+  const val = parseFloat(input.value);
+  const p = quizProblems[i];
+  if (val === p.answer) {
+    quizState[i].solved = true;
+    renderStep();
+  } else {
+    quizState[i].attempts++;
+    const remain = 3 - quizState[i].attempts;
+    if (remain <= 0) {
+      quizState[i].revealed = true;
+      renderStep();
+    } else {
+      document.getElementById("msg" + i).textContent = `다시 시도해보세요 (남은 기회: ${remain})`;
+    }
+  }
+}
+
+function quizCheck(btn, correct) {
+  const msg = btn.parentElement.querySelector(".quiz-msg");
+  msg.textContent = correct ? "정답입니다!" : "다시 생각해보세요.";
+  msg.style.color = correct ? "#1d9e75" : "#e24b4a";
+}
 let stepIdx = 0;
 function renderStep() {
   document.getElementById('stepIndicator').textContent = (stepIdx+1) + ' / ' + steps.length;
-  document.getElementById('stepContent').innerHTML = steps[stepIdx];
+  document.getElementById('stepContent').innerHTML = steps[stepIdx] === null ? renderQuizStep() : steps[stepIdx];
 }
 function nextStep() { stepIdx = Math.min(steps.length - 1, stepIdx + 1); renderStep(); }
 function prevStep() { stepIdx = Math.max(0, stepIdx - 1); renderStep(); }
-function toggleSol(id) {
-  const el = document.getElementById(id);
-  el.style.display = el.style.display === 'none' ? 'block' : 'none';
-}
 renderStep();
 </script>
 
