@@ -147,7 +147,51 @@
 </section>
 
 <section class="page-section" id="wrap">
-  <!-- WRAP_PANEL -->
+  <div class="side-panel" style="flex:1; margin:0 auto; max-width:700px;">
+    <h2>타원의 정의 진술하기</h2>
+    <p>지금까지 관찰한 내용을 종합하여 정의를 서술해 보세요.</p>
+    <p>"타원이란 ______________________________ 이다."</p>
+    <textarea id="wrap-definition" style="min-height:90px;"></textarea>
+    <br>
+    <button class="next-btn" onclick="document.getElementById('wrap-formal-def').style.display='block'">정의 확인</button>
+    <div id="wrap-formal-def" style="display:none; margin-top:14px; padding:12px; background:#f0f4f8; border-radius:8px;">
+      <b>교과서 정의:</b> 타원은 평면 위의 두 정점(초점)으로부터의 거리의 합이 일정한 점들의 자취이다.
+    </div>
+
+    <hr style="margin:22px 0; border:none; border-top:1px solid #e1e5ea;">
+
+    <h2>개념 확인 미니퀴즈</h2>
+    <div style="border:1px solid #e1e5ea; border-radius:10px; padding:10px 14px; margin:10px 0; font-size:13px;">
+      <p><b>Q1.</b> 타원에는 초점이 2개 있다. (O / X)</p>
+      <button onclick="wrapQuizCheck(this,true)">O</button>
+      <button onclick="wrapQuizCheck(this,false)">X</button>
+      <span class="wrap-quiz-msg" style="margin-left:8px; font-size:12px; font-weight:bold;"></span>
+    </div>
+    <div style="border:1px solid #e1e5ea; border-radius:10px; padding:10px 14px; margin:10px 0; font-size:13px;">
+      <p><b>Q2.</b> 점 P가 타원 위 어디에 있든 PF+PF&prime; 값은 ___ .</p>
+      <button onclick="wrapQuizCheck(this,false)">변한다</button>
+      <button onclick="wrapQuizCheck(this,true)">일정하다</button>
+      <span class="wrap-quiz-msg" style="margin-left:8px; font-size:12px; font-weight:bold;"></span>
+    </div>
+    <div style="border:1px solid #e1e5ea; border-radius:10px; padding:10px 14px; margin:10px 0; font-size:13px;">
+      <p><b>Q3.</b> 구 밖의 한 점에서 그은 두 접선의 길이는 ___ .</p>
+      <button onclick="wrapQuizCheck(this,true)">같다</button>
+      <button onclick="wrapQuizCheck(this,false)">다르다</button>
+      <span class="wrap-quiz-msg" style="margin-left:8px; font-size:12px; font-weight:bold;"></span>
+    </div>
+
+    <hr style="margin:22px 0; border:none; border-top:1px solid #e1e5ea;">
+
+    <h2>실생활에서 타원 찾기</h2>
+    <p>타원의 반사 성질(한 초점에서 나온 빛/소리가 반드시 다른 초점으로 모임)은 실생활에서도 쓰입니다.</p>
+    <ul>
+      <li>속삭이는 갤러리(Whispering Gallery) &mdash; 한쪽 초점에서 속삭이면 반대편 초점에서 또렷하게 들림</li>
+      <li>신장결석 체외충격파 쇄석술 &mdash; 한 초점에서 쏜 충격파가 다른 초점(결석 위치)에 정확히 모임</li>
+      <li>행성의 타원 궤도 &mdash; 태양이 한 초점에 위치</li>
+    </ul>
+    <p>왜 이런 성질이 나타날지 오늘 배운 내용과 연결지어 한 줄로 적어보세요.</p>
+    <textarea id="wrap-reallife" style="min-height:70px;"></textarea>
+  </div>
 </section>
 
 <script>
@@ -780,6 +824,12 @@ function checkDevQuizAnswer(i) {
 renderDevQuizStep();
 
 showDevStep(0);
+
+function wrapQuizCheck(btn, correct) {
+  const msg = btn.parentElement.querySelector(".wrap-quiz-msg");
+  msg.textContent = correct ? "정답입니다!" : "다시 생각해보세요.";
+  msg.style.color = correct ? "#1d9e75" : "#e24b4a";
+}
 </script>
 
 </body>
