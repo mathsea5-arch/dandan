@@ -6,6 +6,7 @@
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
 <style>
   * { box-sizing: border-box; }
   html, body {
@@ -84,6 +85,7 @@
   <div class="side-panel">
     <h2>원뿔을 자르면 어떤 단면이 나올까?</h2>
     <p>평면의 기울기(&beta; 슬라이더)를 움직여 보고, 단면의 모양이 어떻게 달라질지 예상해 보세요.</p>
+    <p><b>미리 생각해보기.</b> &beta;가 커질수록(평면이 원뿔 밑면과 가까워질수록) 단면이 어떻게 달라질 것 같나요? 슬라이더를 움직이기 전에 먼저 예상해보세요.</p>
     <textarea id="intro-prediction" placeholder="학생 예상을 입력하세요..."></textarea>
     <button class="next-btn" onclick="goToSection(1)">다음 섹션: 정의 발견 &rarr;</button>
   </div>
@@ -109,7 +111,7 @@
     <div id="dev-step-indicator" style="font-weight:bold; color:#888; margin-bottom:8px;">1 / 5</div>
 
     <div class="dev-step" data-step="0">
-      <b>1단계.</b> 점 P를 여러 번 옮겨보며 PF+PF&prime; 값을 최소 3번 기록해보세요.
+      <b>1단계.</b> <span id="dev-step0-text"></span>
       <table style="width:100%; border-collapse:collapse; font-size:13px; margin-top:10px;" id="dev-record-table">
         <tr><th>PF+PF&prime;</th></tr>
         <tr><td><input style="width:80px" id="dev-rec-sum-0"></td></tr>
@@ -121,19 +123,19 @@
     </div>
 
     <div class="dev-step" data-step="1" style="display:none;">
-      <b>2단계.</b> PF+PF&prime; 값에서 발견한 규칙을 한 문장으로 써보세요.<br><textarea id="dev-rule-text"></textarea>
+      <b>2단계.</b> <span id="dev-step1-text"></span><br><textarea id="dev-rule-text"></textarea>
     </div>
 
     <div class="dev-step" data-step="2" style="display:none;">
-      <b>3단계.</b> 접선 PT, PT&prime;를 켜고, PF=PT, PF&prime;=PT&prime;인 이유를 구의 접선 성질과 연결지어 설명해보세요.<br><textarea id="dev-tangent-explain"></textarea>
+      <b>3단계.</b> <span id="dev-step2-text"></span><br><textarea id="dev-tangent-explain"></textarea>
     </div>
 
     <div class="dev-step" data-step="3" style="display:none;">
-      <b>4단계.</b> 왜 PF+PF&prime; = PT+PT&prime; = RR&prime;(구 사이 거리)로 항상 일정한지 정리해보세요.<br><textarea id="dev-summary-text"></textarea>
+      <b>4단계.</b> <span id="dev-step3-text"></span><br><textarea id="dev-summary-text"></textarea>
     </div>
 
     <div class="dev-step" data-step="4" style="display:none;">
-      <b>5단계. 문제 풀이</b> — PF+PF&prime;=2a 공식을 활용해 순서대로 풀어보세요.
+      <b>5단계. 문제 풀이</b> — <span id="dev-step4-text"></span>
       <div id="dev-quiz-container"></div>
     </div>
 
@@ -141,6 +143,11 @@
       <b>6단계.</b> 지금까지 관찰한 내용을 종합하여 타원의 정의를 서술해 보세요.
       <p>"타원이란 ______________________________ 이다."</p>
       <textarea id="wrap-definition" style="min-height:90px;"></textarea>
+      <div style="margin-top:10px; font-size:13px; line-height:1.9;">
+        <label><input type="checkbox"> 두 점(초점)을 언급했다</label><br>
+        <label><input type="checkbox"> 거리의 합이라는 표현을 썼다</label><br>
+        <label><input type="checkbox"> 그 값이 일정하다고 했다</label>
+      </div>
       <br>
       <button class="next-btn" onclick="document.getElementById('wrap-formal-def').style.display='block'">정의 확인</button>
       <div id="wrap-formal-def" style="display:none; margin-top:14px; padding:12px; background:#f0f4f8; border-radius:8px;">
@@ -166,8 +173,8 @@
 
     <div class="equation-step" data-step="0">
       <b>1단계. 식 세우기</b>
-      <p>정의 발견 단계에서 확인한 PF+PF&prime;=2a를 좌표로 나타내 봅시다. 그림처럼 F(c,0), F&prime;(-c,0), 타원 위의 점 P(x,y)가 있습니다.</p>
-      <p>거리공식을 이용해 PF, PF&prime;를 각각 나타내면 빈칸에 무엇이 들어갈까요?</p>
+      <p id="eq-step0-p1"></p>
+      <p id="eq-step0-p2"></p>
       <div style="text-align:center; margin:14px 0;" id="katex-step0-formula"></div>
       <div style="text-align:center; font-size:14px;">
         &#9312; <input type="text" class="eq-inline-input" id="eq-blank-0-0">&nbsp;&nbsp;
@@ -183,7 +190,7 @@
       <b>2단계. 정리 과정 개념 확인</b>
       <p>
         <span id="katex-step1-main"></span>
-        를 두 번 제곱해서 x, y만 남기고 정리하면 어떤 꼴의 식이 나올 것 같나요? (힌트: x<sup>2</sup>과 y<sup>2</sup>의 계수가 다른 형태)
+        <span id="eq-step1-text"></span>
       </p>
       <textarea id="equation-guess-text" placeholder="예상을 적어보세요..."></textarea>
       <button id="equation-hint-btn" onclick="toggleEquationHint()" style="margin-top:8px; padding:6px 12px; border-radius:20px; border:1px solid #1D9E75; background:#fff; color:#1D9E75; font-weight:bold; cursor:pointer;">정리 과정 힌트 보기</button>
@@ -193,10 +200,10 @@
     </div>
 
     <div class="equation-step" data-step="2" style="display:none;">
-      <b>3단계. 표준형 방정식</b>
-      <p><span id="katex-step2-derived"></span> 에서 b<sup>2</sup>=a<sup>2</sup>&minus;c<sup>2</sup>로 바꾸고 양쪽을 a<sup>2</sup>b<sup>2</sup>로 나누면 표준형을 얻습니다:</p>
+      <b>3단계. 타원의 방정식</b>
+      <p><span id="katex-step2-derived"></span> <span id="eq-step2-p1"></span></p>
       <p style="text-align:center; color:#1D9E75;"><span id="katex-step2-standard"></span></p>
-      <p><b>확인 문제.</b> a=5, c=3일 때 b<sup>2</sup> 값과 표준형 방정식을 빈칸에 채워보세요.</p>
+      <p><b>확인 문제.</b> <span id="eq-step2-p2"></span></p>
       <div style="text-align:center; margin:10px 0;"><span id="katex-step2-check"></span></div>
       <div style="text-align:center; font-size:14px;">
         &#9312; <input type="text" class="eq-inline-input" id="eq-check-b2">&nbsp;&nbsp;
@@ -209,18 +216,18 @@
 
     <div class="equation-step" data-step="3" style="display:none;">
       <b>4단계. 슬라이더로 관계 확인</b>
-      <p>a, c 값을 바꾸면서 방정식과 초점 좌표(&plusmn;c, 0)의 관계를 확인해보세요.</p>
+      <p id="eq-step3-p1"></p>
       <div style="font-size:13px;">
-        a (장반경): <span id="equation-a-value" style="font-weight:bold;">5.0</span><br>
+        <span id="katex-eq-a-label"></span>: <span id="equation-a-value" style="font-weight:bold;">5.0</span> <span style="color:#888; font-size:12px;">(장축의 길이 = <span id="equation-a-2x">10.0</span>)</span><br>
         <input type="range" id="equation-a-slider" min="3" max="8" step="0.1" value="5" style="width:100%;">
       </div>
       <div style="font-size:13px; margin-top:10px;">
-        c (초점 거리): <span id="equation-c-value" style="font-weight:bold;">3.0</span><br>
+        <span id="katex-eq-c-label"></span> (초점 거리): <span id="equation-c-value" style="font-weight:bold;">3.0</span><br>
         <input type="range" id="equation-c-slider" min="1" max="7" step="0.1" value="3" style="width:100%;">
       </div>
-      <div id="equation-warning" style="display:none; margin-top:8px; color:#e24b4a; font-weight:bold; font-size:13px;">초점이 존재하려면 a&gt;c여야 합니다.</div>
+      <div id="equation-warning" style="display:none; margin-top:8px; color:#e24b4a; font-weight:bold; font-size:13px;"><span id="eq-warning-text"></span></div>
       <div style="margin-top:12px; padding:10px; background:#f0f4f8; border-radius:8px; font-size:14px; text-align:center;">
-        b = <span id="equation-b-display">4.0</span><br>
+        <span id="katex-eq-b-label"></span> = <span id="equation-b-display">4.0</span><br>
         <span id="equation-formula-display" style="display:inline-block; margin-top:4px;"></span>
       </div>
     </div>
@@ -233,12 +240,60 @@
 </section>
 
 <section class="page-section" id="properties">
-  <div class="side-panel" style="flex:1; margin:0 auto; max-width:700px;">
-    <h2>성질 탐구 (준비 중)</h2>
-    <p>이 섹션은 4단계 작업에서 채워집니다.</p>
+  <div class="widget-pane" id="properties-widget-pane">
+    <div id="properties-canvas-container" style="position:absolute; inset:0;">
+      <canvas id="properties-canvas"></canvas>
+    </div>
+  </div>
+  <div class="side-panel">
+    <div id="properties-step-indicator" style="font-weight:bold; color:#888; margin-bottom:8px;">1 / 3</div>
+
+    <div class="properties-step" data-step="0">
+      <b>1단계. 슬라이더로 관찰하기</b>
+      <p id="prop-step0-p1"></p>
+      <div style="font-size:13px;">
+        <span id="katex-prop-a-label"></span>: <span id="properties-a-value" style="font-weight:bold;">5.0</span> <span style="color:#888; font-size:12px;">(장축의 길이 = <span id="properties-a-2x">10.0</span>)</span><br>
+        <input type="range" id="properties-a-slider" min="3" max="8" step="0.1" value="5" style="width:100%;">
+      </div>
+      <div style="font-size:13px; margin-top:10px;">
+        <span id="katex-prop-b-label"></span>: <span id="properties-b-value" style="font-weight:bold;">3.0</span> <span style="color:#888; font-size:12px;">(단축의 길이 = <span id="properties-b-2x">6.0</span>)</span><br>
+        <input type="range" id="properties-b-slider" min="1" max="7" step="0.1" value="3" style="width:100%;">
+      </div>
+      <div id="properties-warning" style="display:none; margin-top:8px; color:#e24b4a; font-weight:bold; font-size:13px;"><span id="prop-warning-text"></span></div>
+      <div style="margin-top:12px; padding:10px; background:#f0f4f8; border-radius:8px; font-size:13px;">
+        장축=<span id="properties-majoraxis">10.0</span>, 단축=<span id="properties-minoraxis">6.0</span><br>
+        꼭짓점: (&plusmn;<span id="properties-vertex-a">5.0</span>, 0), (0, &plusmn;<span id="properties-vertex-b">3.0</span>)<br>
+        초점: (&plusmn;<span id="properties-focus-c">4.0</span>, 0)
+      </div>
+    </div>
+
+    <div class="properties-step" data-step="1" style="display:none;">
+      <b>2단계. 표에 기록하고 관계 서술하기</b>
+      <p id="prop-step1-p1"></p>
+      <p style="font-size:12px; color:#888;">※ 아래 캔버스는 표의 기록값이 아니라 지금 슬라이더의 실시간 값을 보여줍니다. 원하는 조합을 만든 뒤 '현재 값 기록' 버튼을 눌러 표에 남기세요.</p>
+      <table style="width:100%; border-collapse:collapse; table-layout:fixed; font-size:13px; margin-top:10px;" id="properties-record-table">
+        <tr><th style="width:50%; text-align:center;"><span id="prop-th-a"></span></th><th style="width:50%; text-align:center;"><span id="prop-th-b"></span></th></tr>
+        <tr><td style="width:50%; text-align:center;"><input style="width:80%; max-width:90px;" id="properties-rec-a-0"></td><td style="width:50%; text-align:center;"><input style="width:80%; max-width:90px;" id="properties-rec-b-0"></td></tr>
+        <tr><td style="width:50%; text-align:center;"><input style="width:80%; max-width:90px;" id="properties-rec-a-1"></td><td style="width:50%; text-align:center;"><input style="width:80%; max-width:90px;" id="properties-rec-b-1"></td></tr>
+        <tr><td style="width:50%; text-align:center;"><input style="width:80%; max-width:90px;" id="properties-rec-a-2"></td><td style="width:50%; text-align:center;"><input style="width:80%; max-width:90px;" id="properties-rec-b-2"></td></tr>
+      </table>
+      <button style="margin-top:8px;" onclick="addPropertiesRecordRow()">+ 행 추가</button>
+      <button style="margin-top:8px;" onclick="recordCurrentPropertiesValues()">현재 값 기록</button>
+      <p style="margin-top:10px;">장축&middot;단축&middot;꼭짓점&middot;초점 사이에서 발견한 관계를 한 문장으로 써보세요.</p>
+      <textarea id="properties-relation-text"></textarea>
+    </div>
+
+    <div class="properties-step" data-step="2" style="display:none;">
+      <b>3단계. 확인 문제</b>
+      <p><span id="prop-step2-p1"></span> (초점은 (&plusmn;<span id="katex-prop-c-1"></span>, 0) 형태입니다. <span id="katex-prop-c-2"></span> 값만 입력하세요.)</p>
+      <input type="text" id="properties-quiz-ans" style="width:80px;" placeholder="c 값" onkeydown="if(event.key==='Enter')checkPropertiesQuiz()">
+      <button onclick="checkPropertiesQuiz()">확인</button>
+      <span id="properties-quiz-msg" style="margin-left:8px; font-size:12px; font-weight:bold;"></span>
+    </div>
+
     <div style="display:flex; gap:8px; margin-top:14px;">
-      <button onclick="goToSection(currentSectionIdx-1)" style="flex:1; padding:8px; border-radius:8px; border:1px solid #ccc; background:#f5f7fa; cursor:pointer;">&larr; 이전 섹션</button>
-      <button onclick="goToSection(currentSectionIdx+1)" style="flex:1; padding:8px; border-radius:8px; border:1px solid #ccc; background:#f5f7fa; cursor:pointer;">다음 섹션 &rarr;</button>
+      <button onclick="prevPropertiesStep()" style="flex:1; padding:8px; border-radius:8px; border:1px solid #ccc; background:#f5f7fa; cursor:pointer;">&larr; 이전</button>
+      <button onclick="nextPropertiesStep()" style="flex:1; padding:8px; border-radius:8px; border:1px solid #ccc; background:#f5f7fa; cursor:pointer;">다음 &rarr;</button>
     </div>
   </div>
 </section>
@@ -253,7 +308,7 @@
       <span class="wrap-quiz-msg" style="margin-left:8px; font-size:12px; font-weight:bold;"></span>
     </div>
     <div style="border:1px solid #e1e5ea; border-radius:10px; padding:10px 14px; margin:10px 0; font-size:13px;">
-      <p><b>Q2.</b> 점 P가 타원 위 어디에 있든 PF+PF&prime; 값은 ___ .</p>
+      <p><b>Q2.</b> <span id="reallife-q2-text"></span></p>
       <button onclick="wrapQuizCheck(this,false)">변한다</button>
       <button onclick="wrapQuizCheck(this,true)">일정하다</button>
       <span class="wrap-quiz-msg" style="margin-left:8px; font-size:12px; font-weight:bold;"></span>
@@ -269,10 +324,38 @@
 
     <h2>실생활에서 타원 찾기</h2>
     <p>타원의 반사 성질(한 초점에서 나온 빛/소리가 반드시 다른 초점으로 모임)은 실생활에서도 쓰입니다.</p>
-    <ul>
-      <li>속삭이는 갤러리(Whispering Gallery) &mdash; 한쪽 초점에서 속삭이면 반대편 초점에서 또렷하게 들림</li>
-      <li>신장결석 체외충격파 쇄석술 &mdash; 한 초점에서 쏜 충격파가 다른 초점(결석 위치)에 정확히 모임</li>
-      <li>행성의 타원 궤도 &mdash; 태양이 한 초점에 위치</li>
+    <ul style="list-style:none; padding-left:0;">
+      <li style="display:flex; align-items:center; gap:10px; margin:10px 0;">
+        <svg width="90" height="54" viewBox="0 0 100 60" style="flex:none; background:#f7f9fb; border-radius:6px;">
+          <ellipse cx="50" cy="30" rx="45" ry="22" fill="none" stroke="#2c3e50" stroke-width="1.5"/>
+          <line x1="20" y1="30" x2="72" y2="12" stroke="#BA7517" stroke-width="1.2"/>
+          <line x1="72" y1="12" x2="80" y2="30" stroke="#BA7517" stroke-width="1.2"/>
+          <circle cx="72" cy="12" r="2" fill="#1D9E75"/>
+          <circle cx="20" cy="30" r="3" fill="#E24B4A"/>
+          <circle cx="80" cy="30" r="3" fill="#E24B4A"/>
+        </svg>
+        <span>속삭이는 갤러리(Whispering Gallery) &mdash; 한쪽 초점에서 속삭이면 반대편 초점에서 또렷하게 들림</span>
+      </li>
+      <li style="display:flex; align-items:center; gap:10px; margin:10px 0;">
+        <svg width="90" height="54" viewBox="0 0 100 60" style="flex:none; background:#f7f9fb; border-radius:6px;">
+          <ellipse cx="50" cy="30" rx="45" ry="22" fill="none" stroke="#2c3e50" stroke-width="1.5"/>
+          <line x1="20" y1="30" x2="62" y2="10" stroke="#BA7517" stroke-width="1.2"/>
+          <line x1="62" y1="10" x2="80" y2="30" stroke="#BA7517" stroke-width="1.2"/>
+          <line x1="20" y1="30" x2="62" y2="50" stroke="#BA7517" stroke-width="1.2"/>
+          <line x1="62" y1="50" x2="80" y2="30" stroke="#BA7517" stroke-width="1.2"/>
+          <circle cx="20" cy="30" r="3" fill="#E24B4A"/>
+          <circle cx="80" cy="30" r="3" fill="#1D9E75"/>
+        </svg>
+        <span>신장결석 체외충격파 쇄석술 &mdash; 한 초점에서 쏜 충격파가 다른 초점(결석 위치)에 정확히 모임</span>
+      </li>
+      <li style="display:flex; align-items:center; gap:10px; margin:10px 0;">
+        <svg width="90" height="54" viewBox="0 0 100 60" style="flex:none; background:#f7f9fb; border-radius:6px;">
+          <ellipse cx="50" cy="30" rx="45" ry="22" fill="none" stroke="#2c3e50" stroke-width="1.5"/>
+          <circle cx="20" cy="30" r="5" fill="#f39c12"/>
+          <circle cx="60" cy="9" r="3" fill="#3B8BD4"/>
+        </svg>
+        <span>행성의 타원 궤도 &mdash; 태양이 한 초점에 위치</span>
+      </li>
     </ul>
     <p>왜 이런 성질이 나타날지 오늘 배운 내용과 연결지어 한 줄로 적어보세요.</p>
     <textarea id="wrap-reallife" style="min-height:70px;"></textarea>
@@ -286,6 +369,56 @@
 <script>
 "use strict";
 const scenes = {}; // name -> { pause(), resume() }
+
+function kt(latex) {
+  const s = document.createElement("span");
+  katex.render(latex, s, { throwOnError: false });
+  return s.outerHTML;
+}
+
+function renderProseKatex() {
+  document.getElementById("dev-step0-text").innerHTML =
+    "점 " + kt("P") + "를 여러 번 옮겨보며 " + kt("PF+PF'") + " 값을 최소 3번 기록해보세요.";
+  document.getElementById("dev-step1-text").innerHTML =
+    kt("PF+PF'") + " 값에서 발견한 규칙을 한 문장으로 써보세요.";
+  document.getElementById("dev-step2-text").innerHTML =
+    "접선 " + kt("PT") + ", " + kt("PT'") + "를 켜고, " + kt("PF=PT") + ", " + kt("PF'=PT'") + "인 이유를 구의 접선 성질과 연결지어 설명해보세요.";
+  document.getElementById("dev-step3-text").innerHTML =
+    "왜 " + kt("PF+PF' = PT+PT' = RR'") + "(구 사이 거리)로 항상 일정한지 정리해보세요.";
+  document.getElementById("dev-step4-text").innerHTML =
+    kt("PF+PF'=2a") + " 공식을 활용해 순서대로 풀어보세요.";
+
+  document.getElementById("eq-step0-p1").innerHTML =
+    "정의 발견 단계에서 확인한 " + kt("PF+PF'=2a") + "를 좌표로 나타내 봅시다. 그림처럼 " + kt("F(c,0)") + ", " + kt("F'(-c,0)") + ", 타원 위의 점 " + kt("P(x,y)") + "가 있습니다.";
+  document.getElementById("eq-step0-p2").innerHTML =
+    "거리공식을 이용해 " + kt("PF") + ", " + kt("PF'") + "를 각각 나타내면 빈칸에 무엇이 들어갈까요?";
+  document.getElementById("eq-step1-text").innerHTML =
+    "를 두 번 제곱해서 " + kt("x") + ", " + kt("y") + "만 남기고 정리하면 어떤 꼴의 식이 나올 것 같나요? (힌트: " + kt("x^2") + "과 " + kt("y^2") + "의 계수가 다른 형태)";
+  document.getElementById("eq-step2-p1").innerHTML =
+    "에서 " + kt("b^2=a^2-c^2") + "로 바꾸고 양쪽을 " + kt("a^2b^2") + "로 나누면 타원의 방정식을 얻습니다:";
+  document.getElementById("eq-step2-p2").innerHTML =
+    kt("a=5") + ", " + kt("c=3") + "일 때 " + kt("b^2") + " 값과 타원의 방정식을 빈칸에 채워보세요.";
+  document.getElementById("eq-step3-p1").innerHTML =
+    kt("a") + ", " + kt("c") + " 값을 바꾸면서 방정식과 초점 좌표(" + kt("\\pm c, 0") + ")의 관계를 확인해보세요.";
+  document.getElementById("eq-warning-text").innerHTML =
+    "초점이 존재하려면 " + kt("a>c") + "여야 합니다.";
+  katex.render("a", document.getElementById("katex-eq-a-label"), { throwOnError: false });
+  katex.render("c", document.getElementById("katex-eq-c-label"), { throwOnError: false });
+  katex.render("b", document.getElementById("katex-eq-b-label"), { throwOnError: false });
+
+  document.getElementById("prop-step0-p1").innerHTML =
+    kt("a") + ", " + kt("b") + " 슬라이더를 움직이며 타원의 모양이 어떻게 바뀌는지 관찰해보세요. 장축의 길이는 " + kt("2a") + ", 단축의 길이는 " + kt("2b") + "이며, 꼭짓점과 초점 좌표가 실시간으로 표시됩니다.";
+  document.getElementById("prop-warning-text").innerHTML =
+    kt("a") + "가 " + kt("b") + "보다 커야 두 초점이 존재합니다.";
+  document.getElementById("prop-step1-p1").innerHTML =
+    kt("a") + ", " + kt("b") + " 값을 최소 3번 바꿔보며 표에 기록해보세요.";
+  document.getElementById("prop-step2-p1").innerHTML =
+    kt("a=5") + ", " + kt("b=3") + "일 때 초점의 좌표를 구하시오.";
+
+  document.getElementById("reallife-q2-text").innerHTML =
+    "점 " + kt("P") + "가 타원 위 어디에 있든 " + kt("PF+PF'") + " 값은 ___ .";
+}
+renderProseKatex();
 
 const SECTIONS = ["intro", "dev", "equation", "properties", "reallife"];
 const SECTION_LABELS = ["도입", "정의 발견", "방정식 표현", "성질 탐구", "실생활 응용"];
@@ -929,6 +1062,71 @@ if (new URLSearchParams(location.search).get("teacher") === "1") {
   };
 })();
 
+(function initPropertiesScene() {
+  const canvas = document.getElementById("properties-canvas");
+  const ctx = canvas.getContext("2d");
+  const container = document.getElementById("properties-canvas-container");
+
+  let pA = 5, pB = 3;
+  function pC() { return Math.sqrt(Math.max(pA * pA - pB * pB, 0)); }
+
+  function draw() {
+    const W = canvas.width, H = canvas.height;
+    if (W === 0 || H === 0) return;
+    ctx.clearRect(0, 0, W, H);
+    const maxExtent = Math.max(pA, pB, 1) * 1.3;
+    const scale = (Math.min(W, H) * 0.42) / maxExtent;
+    const cx = W / 2, cy = H / 2;
+    function toCanvas(x, y) { return { x: cx + x * scale, y: cy - y * scale }; }
+
+    ctx.strokeStyle = "#d8dee6";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, cy); ctx.lineTo(W, cy);
+    ctx.moveTo(cx, 0); ctx.lineTo(cx, H);
+    ctx.stroke();
+
+    ctx.strokeStyle = "#2c3e50";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for (let i = 0; i <= 200; i++) {
+      const theta = (i / 200) * 2 * Math.PI;
+      const p = toCanvas(pA * Math.cos(theta), pB * Math.sin(theta));
+      if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+    }
+    ctx.closePath();
+    ctx.stroke();
+
+    const V1 = toCanvas(pA, 0), V2 = toCanvas(-pA, 0), V3 = toCanvas(0, pB), V4 = toCanvas(0, -pB);
+    ctx.fillStyle = "#1D9E75";
+    [V1, V2, V3, V4].forEach((p) => { ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, 2 * Math.PI); ctx.fill(); });
+
+    const cc = pC();
+    if (cc > 0) {
+      const F = toCanvas(cc, 0), Fp = toCanvas(-cc, 0);
+      ctx.fillStyle = "#BA7517";
+      [F, Fp].forEach((p) => { ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, 2 * Math.PI); ctx.fill(); });
+      ctx.fillStyle = "#2c3e50";
+      ctx.font = "12px sans-serif";
+      ctx.fillText("F(" + cc.toFixed(1) + ",0)", F.x + 8, F.y - 8);
+      ctx.fillText("F′(-" + cc.toFixed(1) + ",0)", Fp.x - 74, Fp.y - 8);
+    }
+  }
+
+  function resizeAndDraw() {
+    canvas.width = container.clientWidth;
+    canvas.height = container.clientHeight;
+    draw();
+  }
+  window.addEventListener("resize", resizeAndDraw);
+  resizeAndDraw();
+
+  window.setPropertiesParams = function setPropertiesParams(a, b) {
+    pA = a; pB = b;
+    resizeAndDraw();
+  };
+})();
+
 let devStepIdx = 0;
 const devStepEls = Array.from(document.querySelectorAll(".dev-step"));
 
@@ -1038,6 +1236,7 @@ function updateEquationSliders() {
   }
   const b = Math.sqrt(Math.max(a * a - c * c, 0));
   document.getElementById("equation-a-value").textContent = a.toFixed(1);
+  document.getElementById("equation-a-2x").textContent = (2 * a).toFixed(1);
   document.getElementById("equation-c-value").textContent = c.toFixed(1);
   document.getElementById("equation-b-display").textContent = b.toFixed(1);
   katex.render(
@@ -1049,6 +1248,103 @@ function updateEquationSliders() {
 equationASlider.addEventListener("input", updateEquationSliders);
 equationCSlider.addEventListener("input", updateEquationSliders);
 updateEquationSliders();
+
+let propertiesStepIdx = 0;
+const propertiesStepEls = Array.from(document.querySelectorAll(".properties-step"));
+
+function showPropertiesStep(idx) {
+  propertiesStepIdx = idx;
+  document.getElementById("properties-step-indicator").textContent = (propertiesStepIdx + 1) + " / " + propertiesStepEls.length;
+  propertiesStepEls.forEach((el) => {
+    el.style.display = (parseInt(el.dataset.step, 10) === propertiesStepIdx) ? "block" : "none";
+  });
+}
+function nextPropertiesStep() {
+  if (propertiesStepIdx < propertiesStepEls.length - 1) showPropertiesStep(propertiesStepIdx + 1);
+  else goToSection(currentSectionIdx + 1);
+}
+function prevPropertiesStep() {
+  if (propertiesStepIdx > 0) showPropertiesStep(propertiesStepIdx - 1);
+  else goToSection(currentSectionIdx - 1);
+}
+showPropertiesStep(0);
+
+(function renderPropertiesKatex() {
+  const opts = { throwOnError: false };
+  katex.render("a", document.getElementById("prop-th-a"), opts);
+  katex.render("b", document.getElementById("prop-th-b"), opts);
+  katex.render("a", document.getElementById("katex-prop-a-label"), opts);
+  katex.render("b", document.getElementById("katex-prop-b-label"), opts);
+  katex.render("c", document.getElementById("katex-prop-c-1"), opts);
+  katex.render("c", document.getElementById("katex-prop-c-2"), opts);
+})();
+
+const propertiesASlider = document.getElementById("properties-a-slider");
+const propertiesBSlider = document.getElementById("properties-b-slider");
+function updatePropertiesSliders() {
+  let a = parseFloat(propertiesASlider.value);
+  let b = parseFloat(propertiesBSlider.value);
+  const warningEl = document.getElementById("properties-warning");
+  if (b >= a) {
+    warningEl.style.display = "block";
+    b = Math.max(1, a - 0.1);
+    propertiesBSlider.value = b;
+  } else {
+    warningEl.style.display = "none";
+  }
+  const c = Math.sqrt(Math.max(a * a - b * b, 0));
+  document.getElementById("properties-a-value").textContent = a.toFixed(1);
+  document.getElementById("properties-a-2x").textContent = (2 * a).toFixed(1);
+  document.getElementById("properties-b-value").textContent = b.toFixed(1);
+  document.getElementById("properties-b-2x").textContent = (2 * b).toFixed(1);
+  document.getElementById("properties-majoraxis").textContent = (2 * a).toFixed(1);
+  document.getElementById("properties-minoraxis").textContent = (2 * b).toFixed(1);
+  document.getElementById("properties-vertex-a").textContent = a.toFixed(1);
+  document.getElementById("properties-vertex-b").textContent = b.toFixed(1);
+  document.getElementById("properties-focus-c").textContent = c.toFixed(1);
+  window.setPropertiesParams(a, b);
+}
+propertiesASlider.addEventListener("input", updatePropertiesSliders);
+propertiesBSlider.addEventListener("input", updatePropertiesSliders);
+updatePropertiesSliders();
+
+let propertiesRecordRows = 3;
+function addPropertiesRecordRow() {
+  const table = document.getElementById("properties-record-table");
+  const i = propertiesRecordRows;
+  const tr = document.createElement("tr");
+  tr.innerHTML = `<td style="width:50%; text-align:center;"><input style="width:80%; max-width:90px;" id="properties-rec-a-${i}"></td><td style="width:50%; text-align:center;"><input style="width:80%; max-width:90px;" id="properties-rec-b-${i}"></td>`;
+  table.appendChild(tr);
+  propertiesRecordRows++;
+}
+function recordCurrentPropertiesValues() {
+  const a = propertiesASlider.value;
+  const b = propertiesBSlider.value;
+  for (let i = 0; i < propertiesRecordRows; i++) {
+    const aEl = document.getElementById("properties-rec-a-" + i);
+    const bEl = document.getElementById("properties-rec-b-" + i);
+    if (aEl && bEl && aEl.value === "" && bEl.value === "") {
+      aEl.value = a;
+      bEl.value = b;
+      return;
+    }
+  }
+  addPropertiesRecordRow();
+  document.getElementById("properties-rec-a-" + (propertiesRecordRows - 1)).value = a;
+  document.getElementById("properties-rec-b-" + (propertiesRecordRows - 1)).value = b;
+}
+
+function checkPropertiesQuiz() {
+  const val = document.getElementById("properties-quiz-ans").value.trim();
+  const msgEl = document.getElementById("properties-quiz-msg");
+  if (val === "4") {
+    msgEl.textContent = "정답입니다! 초점은 (4,0), (-4,0)입니다.";
+    msgEl.style.color = "#1d9e75";
+  } else {
+    msgEl.textContent = "다시 계산해보세요 (c²=a²-b²).";
+    msgEl.style.color = "#e24b4a";
+  }
+}
 
 let devRecordRows = 3;
 function addDevRecordRow() {
@@ -1074,12 +1370,12 @@ function recordCurrentDevValues() {
   document.getElementById("dev-rec-sum-" + (devRecordRows - 1)).value = sum;
 }
 const devQuizProblems = [
-  { level: "하", q: "타원 위의 한 점 P에 대해 PF=3, PF+PF′=10일 때, PF′의 값을 구하시오.",
-    answer: 7, sol: "타원의 정의에 의해 PF+PF′는 일정하므로 PF′ = 10 − 3 = <b>7</b>" },
-  { level: "중", q: "장축의 길이가 12, 두 초점 사이의 거리가 8인 타원이 있다. 이 타원 위의 한 점에서 두 초점까지의 거리의 합을 구하시오.",
-    answer: 12, sol: "거리의 합은 장축의 길이와 같으므로(2a=장축) 초점 사이 거리(8)는 무관, 답은 <b>12</b>" },
-  { level: "상", q: "타원 위의 한 점 P에서 두 초점 F, F′까지의 거리가 각각 PF=7, PF′=5이다. 이 타원의 장축의 길이를 구하시오.",
-    answer: 12, sol: "2a = PF+PF′ = 7+5 = 12 이므로 장축의 길이는 <b>12</b>" },
+  { level: "문항 1", q: "타원 위의 한 점 P에 대해 \\(PF=3\\), \\(PF+PF'=10\\)일 때, \\(PF'\\)의 값을 구하시오.",
+    answer: 7, sol: "타원의 정의에 의해 \\(PF+PF'\\)는 일정하므로 \\(PF' = 10-3=7\\)" },
+  { level: "문항 2", q: "타원 위의 한 점 P에 대해 \\(PF=6\\), \\(PF'=4\\)이고 \\(FF'=8\\)이다. 삼각형 \\(PFF'\\)의 둘레의 길이를 구하시오.",
+    answer: 18, sol: "\\(PF+PF'+FF' = 10+8=18\\)" },
+  { level: "문항 3", q: "타원의 단축의 한 끝점을 \\(B\\)라 하자. 단축의 성질에 의해 \\(BF=BF'\\)임을 이용하여, \\(BF+BF'=10\\)일 때 \\(BF\\)의 값을 구하시오.",
+    answer: 5, sol: "\\(BF=BF'\\)이므로 \\(2BF=10\\), \\(BF=5\\)" },
 ];
 const devQuizState = devQuizProblems.map(() => ({ attempts: 0, solved: false, revealed: false }));
 
@@ -1100,6 +1396,10 @@ function renderDevQuizStep() {
     </div>`;
   });
   document.getElementById("dev-quiz-container").innerHTML = html;
+  renderMathInElement(document.getElementById("dev-quiz-container"), {
+    delimiters: [{ left: "\\(", right: "\\)", display: false }],
+    throwOnError: false
+  });
 }
 
 function checkDevQuizAnswer(i) {
