@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <title>단델린의 구로 배우는 타원의 정의 - 1차시</title>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <style>
   * { box-sizing: border-box; }
   html, body {
@@ -49,12 +51,6 @@
     margin-top: 16px; padding: 10px 20px; border: none; border-radius: 8px;
     background: #2c3e50; color: #fff; font-weight: bold; cursor: pointer;
   }
-  .sqrt { display:inline-flex; align-items:flex-start; vertical-align:middle; }
-  .sqrt-sym { font-size:1.25em; line-height:1; margin-right:1px; transform: scaleY(1.1); }
-  .sqrt-content { border-top:2px solid currentColor; padding:2px 3px 0 3px; white-space:nowrap; }
-  .frac { display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 4px; font-size:0.92em; line-height:1.15; }
-  .frac-num, .frac-den { padding:1px 3px; }
-  .frac-num { border-bottom:1.5px solid currentColor; }
   .eq-inline-input { width:34px; text-align:center; border:none; border-bottom:1.5px solid #999; background:transparent; font-family:inherit; font-size:inherit; padding:1px; }
   .eq-inline-input:focus { outline:none; border-bottom-color:#1D9E75; }
 </style>
@@ -172,9 +168,12 @@
       <b>1단계. 식 세우기</b>
       <p>정의 발견 단계에서 확인한 PF+PF&prime;=2a를 좌표로 나타내 봅시다. 그림처럼 F(c,0), F&prime;(-c,0), 타원 위의 점 P(x,y)가 있습니다.</p>
       <p>거리공식을 이용해 PF, PF&prime;를 각각 나타내면 빈칸에 무엇이 들어갈까요?</p>
-      <div style="font-size:15px; line-height:2.4; margin-top:10px;">
-        PF = <span class="sqrt"><span class="sqrt-sym">&radic;</span><span class="sqrt-content">(x&minus;<input type="text" class="eq-inline-input" id="eq-blank-0-0">)<sup>2</sup> + <input type="text" class="eq-inline-input" id="eq-blank-0-1"><sup>2</sup></span></span><br>
-        PF&prime; = <span class="sqrt"><span class="sqrt-sym">&radic;</span><span class="sqrt-content">(x+<input type="text" class="eq-inline-input" id="eq-blank-0-2">)<sup>2</sup> + <input type="text" class="eq-inline-input" id="eq-blank-0-3"><sup>2</sup></span></span>
+      <div style="text-align:center; margin:14px 0;" id="katex-step0-formula"></div>
+      <div style="text-align:center; font-size:14px;">
+        &#9312; <input type="text" class="eq-inline-input" id="eq-blank-0-0">&nbsp;&nbsp;
+        &#9313; <input type="text" class="eq-inline-input" id="eq-blank-0-1">&nbsp;&nbsp;
+        &#9314; <input type="text" class="eq-inline-input" id="eq-blank-0-2">&nbsp;&nbsp;
+        &#9315; <input type="text" class="eq-inline-input" id="eq-blank-0-3">
       </div>
       <button onclick="checkEquationBlank0()">확인</button>
       <span id="eq-blank-0-msg" style="margin-left:8px; font-size:12px; font-weight:bold;"></span>
@@ -183,30 +182,26 @@
     <div class="equation-step" data-step="1" style="display:none;">
       <b>2단계. 정리 과정 개념 확인</b>
       <p>
-        <span class="sqrt"><span class="sqrt-sym">&radic;</span><span class="sqrt-content">(x&minus;c)<sup>2</sup>+y<sup>2</sup></span></span> +
-        <span class="sqrt"><span class="sqrt-sym">&radic;</span><span class="sqrt-content">(x+c)<sup>2</sup>+y<sup>2</sup></span></span>
-        = 2a 를 두 번 제곱해서 x, y만 남기고 정리하면 어떤 꼴의 식이 나올 것 같나요? (힌트: x<sup>2</sup>과 y<sup>2</sup>의 계수가 다른 형태)
+        <span id="katex-step1-main"></span>
+        를 두 번 제곱해서 x, y만 남기고 정리하면 어떤 꼴의 식이 나올 것 같나요? (힌트: x<sup>2</sup>과 y<sup>2</sup>의 계수가 다른 형태)
       </p>
       <textarea id="equation-guess-text" placeholder="예상을 적어보세요..."></textarea>
       <button id="equation-hint-btn" onclick="toggleEquationHint()" style="margin-top:8px; padding:6px 12px; border-radius:20px; border:1px solid #1D9E75; background:#fff; color:#1D9E75; font-weight:bold; cursor:pointer;">정리 과정 힌트 보기</button>
-      <div id="equation-hint-box" style="display:none; margin-top:10px; padding:10px; background:#f0f4f8; border-radius:8px; font-size:13px; line-height:2.1;">
-        cx + a<sup>2</sup> = a&middot;<span class="sqrt"><span class="sqrt-sym">&radic;</span><span class="sqrt-content">(x+c)<sup>2</sup>+y<sup>2</sup></span></span>
-        &rarr; 양변을 제곱 &rarr; (a<sup>2</sup>&minus;c<sup>2</sup>)x<sup>2</sup> + a<sup>2</sup>y<sup>2</sup> = a<sup>2</sup>(a<sup>2</sup>&minus;c<sup>2</sup>)
+      <div id="equation-hint-box" style="display:none; margin-top:10px; padding:10px; background:#f0f4f8; border-radius:8px; font-size:13px;">
+        <span id="katex-step1-hint-a"></span> &rarr; 양변을 제곱 &rarr; <span id="katex-step1-hint-b"></span>
       </div>
     </div>
 
     <div class="equation-step" data-step="2" style="display:none;">
       <b>3단계. 표준형 방정식</b>
-      <p>(a<sup>2</sup>&minus;c<sup>2</sup>)x<sup>2</sup> + a<sup>2</sup>y<sup>2</sup> = a<sup>2</sup>(a<sup>2</sup>&minus;c<sup>2</sup>) 에서 b<sup>2</sup>=a<sup>2</sup>&minus;c<sup>2</sup>로 바꾸고 양쪽을 a<sup>2</sup>b<sup>2</sup>로 나누면 표준형을 얻습니다:</p>
-      <p style="font-size:17px; font-weight:bold; text-align:center; color:#1D9E75;">
-        <span class="frac"><span class="frac-num">x<sup>2</sup></span><span class="frac-den">a<sup>2</sup></span></span> +
-        <span class="frac"><span class="frac-num">y<sup>2</sup></span><span class="frac-den">b<sup>2</sup></span></span> = 1
-      </p>
+      <p><span id="katex-step2-derived"></span> 에서 b<sup>2</sup>=a<sup>2</sup>&minus;c<sup>2</sup>로 바꾸고 양쪽을 a<sup>2</sup>b<sup>2</sup>로 나누면 표준형을 얻습니다:</p>
+      <p style="text-align:center; color:#1D9E75;"><span id="katex-step2-standard"></span></p>
       <p><b>확인 문제.</b> a=5, c=3일 때 b<sup>2</sup> 값과 표준형 방정식을 빈칸에 채워보세요.</p>
-      <div style="font-size:15px; line-height:2.4;">
-        b<sup>2</sup> = <input type="text" class="eq-inline-input" id="eq-check-b2"><br>
-        <span class="frac"><span class="frac-num">x<sup>2</sup></span><span class="frac-den"><input type="text" class="eq-inline-input" id="eq-check-a2"></span></span> +
-        <span class="frac"><span class="frac-num">y<sup>2</sup></span><span class="frac-den"><input type="text" class="eq-inline-input" id="eq-check-b2-2"></span></span> = 1
+      <div style="text-align:center; margin:10px 0;"><span id="katex-step2-check"></span></div>
+      <div style="text-align:center; font-size:14px;">
+        &#9312; <input type="text" class="eq-inline-input" id="eq-check-b2">&nbsp;&nbsp;
+        &#9313; <input type="text" class="eq-inline-input" id="eq-check-a2">&nbsp;&nbsp;
+        &#9314; <input type="text" class="eq-inline-input" id="eq-check-b2-2">
       </div>
       <button onclick="checkEquationStandardForm()">확인</button>
       <span id="eq-check-msg" style="margin-left:8px; font-size:12px; font-weight:bold;"></span>
@@ -224,12 +219,9 @@
         <input type="range" id="equation-c-slider" min="1" max="7" step="0.1" value="3" style="width:100%;">
       </div>
       <div id="equation-warning" style="display:none; margin-top:8px; color:#e24b4a; font-weight:bold; font-size:13px;">초점이 존재하려면 a&gt;c여야 합니다.</div>
-      <div style="margin-top:12px; padding:10px; background:#f0f4f8; border-radius:8px; font-size:14px;">
-        a=<span id="equation-a-display">5.0</span>, c=<span id="equation-c-display">3.0</span>, b=<span id="equation-b-display">4.0</span><br>
-        <b id="equation-formula-display">
-          <span class="frac"><span class="frac-num">x<sup>2</sup></span><span class="frac-den">25.0</span></span> +
-          <span class="frac"><span class="frac-num">y<sup>2</sup></span><span class="frac-den">16.0</span></span> = 1
-        </b>
+      <div style="margin-top:12px; padding:10px; background:#f0f4f8; border-radius:8px; font-size:14px; text-align:center;">
+        b = <span id="equation-b-display">4.0</span><br>
+        <span id="equation-formula-display" style="display:inline-block; margin-top:4px;"></span>
       </div>
     </div>
 
@@ -989,6 +981,27 @@ function checkEquationBlank0() {
   }
 }
 
+function renderEquationKatex() {
+  const opts = { throwOnError: false };
+  katex.render(
+    "PF = \\sqrt{(x-\\boxed{\\text{①}})^2 + \\boxed{\\text{②}}^2}, \\quad PF' = \\sqrt{(x+\\boxed{\\text{③}})^2 + \\boxed{\\text{④}}^2}",
+    document.getElementById("katex-step0-formula"), opts
+  );
+  katex.render(
+    "\\sqrt{(x-c)^2+y^2} + \\sqrt{(x+c)^2+y^2} = 2a",
+    document.getElementById("katex-step1-main"), opts
+  );
+  katex.render("cx + a^2 = a\\sqrt{(x+c)^2+y^2}", document.getElementById("katex-step1-hint-a"), opts);
+  katex.render("(a^2-c^2)x^2 + a^2y^2 = a^2(a^2-c^2)", document.getElementById("katex-step1-hint-b"), opts);
+  katex.render("(a^2-c^2)x^2 + a^2y^2 = a^2(a^2-c^2)", document.getElementById("katex-step2-derived"), opts);
+  katex.render("\\dfrac{x^2}{a^2} + \\dfrac{y^2}{b^2} = 1", document.getElementById("katex-step2-standard"), opts);
+  katex.render(
+    "b^2=\\boxed{\\text{①}}, \\qquad \\dfrac{x^2}{\\boxed{\\text{②}}} + \\dfrac{y^2}{\\boxed{\\text{③}}} = 1",
+    document.getElementById("katex-step2-check"), opts
+  );
+}
+renderEquationKatex();
+
 function toggleEquationHint() {
   const box = document.getElementById("equation-hint-box");
   const visible = box.style.display === "block";
@@ -1026,12 +1039,11 @@ function updateEquationSliders() {
   const b = Math.sqrt(Math.max(a * a - c * c, 0));
   document.getElementById("equation-a-value").textContent = a.toFixed(1);
   document.getElementById("equation-c-value").textContent = c.toFixed(1);
-  document.getElementById("equation-a-display").textContent = a.toFixed(1);
-  document.getElementById("equation-c-display").textContent = c.toFixed(1);
   document.getElementById("equation-b-display").textContent = b.toFixed(1);
-  document.getElementById("equation-formula-display").innerHTML =
-    '<span class="frac"><span class="frac-num">x<sup>2</sup></span><span class="frac-den">' + (a * a).toFixed(1) + '</span></span> + ' +
-    '<span class="frac"><span class="frac-num">y<sup>2</sup></span><span class="frac-den">' + (b * b).toFixed(1) + '</span></span> = 1';
+  katex.render(
+    "\\dfrac{x^2}{" + (a * a).toFixed(1) + "} + \\dfrac{y^2}{" + (b * b).toFixed(1) + "} = 1",
+    document.getElementById("equation-formula-display"), { throwOnError: false }
+  );
   window.setEquationParams(a, c);
 }
 equationASlider.addEventListener("input", updateEquationSliders);
