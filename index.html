@@ -11,14 +11,18 @@
     font-family: "Malgun Gothic", sans-serif;
     background: #f5f7fa; color: #2c3e50;
   }
-  #tabbar {
-    display: flex; gap: 8px; padding: 10px 16px;
+  #topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 10px 16px;
     background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.08);
     position: sticky; top: 0; z-index: 10;
   }
+  #progress-indicator { font-weight: bold; color: #2c3e50; font-size: 15px; }
+  #teacher-nav { display: none; gap: 8px; }
+  body.teacher-mode #teacher-nav { display: flex; }
   .tab-btn {
-    flex: 1; padding: 12px; border: none; border-radius: 10px;
-    background: #eef1f5; color: #2c3e50; font-size: 15px; font-weight: bold; cursor: pointer;
+    flex: 1; padding: 10px 14px; border: none; border-radius: 10px;
+    background: #eef1f5; color: #2c3e50; font-size: 13px; font-weight: bold; cursor: pointer;
   }
   .tab-btn.active { background: #2c3e50; color: #fff; }
   .page-section {
@@ -45,14 +49,27 @@
     margin-top: 16px; padding: 10px 20px; border: none; border-radius: 8px;
     background: #2c3e50; color: #fff; font-weight: bold; cursor: pointer;
   }
+  .sqrt { display:inline-flex; align-items:flex-start; vertical-align:middle; }
+  .sqrt-sym { font-size:1.25em; line-height:1; margin-right:1px; transform: scaleY(1.1); }
+  .sqrt-content { border-top:2px solid currentColor; padding:2px 3px 0 3px; white-space:nowrap; }
+  .frac { display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 4px; font-size:0.92em; line-height:1.15; }
+  .frac-num, .frac-den { padding:1px 3px; }
+  .frac-num { border-bottom:1.5px solid currentColor; }
+  .eq-inline-input { width:34px; text-align:center; border:none; border-bottom:1.5px solid #999; background:transparent; font-family:inherit; font-size:inherit; padding:1px; }
+  .eq-inline-input:focus { outline:none; border-bottom-color:#1D9E75; }
 </style>
 </head>
 <body>
 
-<div id="tabbar">
-  <button class="tab-btn active" data-tab="intro">도입</button>
-  <button class="tab-btn" data-tab="dev">전개</button>
-  <button class="tab-btn" data-tab="wrap">정리</button>
+<div id="topbar">
+  <div id="progress-indicator">1 / 5 도입</div>
+  <div id="teacher-nav">
+    <button class="tab-btn active" data-section="intro">1. 도입</button>
+    <button class="tab-btn" data-section="dev">2. 정의 발견</button>
+    <button class="tab-btn" data-section="equation">3. 방정식 표현</button>
+    <button class="tab-btn" data-section="properties">4. 성질 탐구</button>
+    <button class="tab-btn" data-section="reallife">5. 실생활 응용</button>
+  </div>
 </div>
 
 <section class="page-section active" id="intro">
@@ -72,7 +89,7 @@
     <h2>원뿔을 자르면 어떤 단면이 나올까?</h2>
     <p>평면의 기울기(&beta; 슬라이더)를 움직여 보고, 단면의 모양이 어떻게 달라질지 예상해 보세요.</p>
     <textarea id="intro-prediction" placeholder="학생 예상을 입력하세요..."></textarea>
-    <button class="next-btn" onclick="goTab('dev')">전개 단계로 &rarr;</button>
+    <button class="next-btn" onclick="goToSection(1)">다음 섹션: 정의 발견 &rarr;</button>
   </div>
 </section>
 
@@ -124,6 +141,17 @@
       <div id="dev-quiz-container"></div>
     </div>
 
+    <div class="dev-step" data-step="5" style="display:none;">
+      <b>6단계.</b> 지금까지 관찰한 내용을 종합하여 타원의 정의를 서술해 보세요.
+      <p>"타원이란 ______________________________ 이다."</p>
+      <textarea id="wrap-definition" style="min-height:90px;"></textarea>
+      <br>
+      <button class="next-btn" onclick="document.getElementById('wrap-formal-def').style.display='block'">정의 확인</button>
+      <div id="wrap-formal-def" style="display:none; margin-top:14px; padding:12px; background:#f0f4f8; border-radius:8px;">
+        <b>교과서 정의:</b> 타원은 평면 위의 두 정점(초점)으로부터의 거리의 합이 일정한 점들의 자취이다.
+      </div>
+    </div>
+
     <div style="display:flex; gap:8px; margin-top:14px;">
       <button onclick="prevDevStep()" style="flex:1; padding:8px; border-radius:8px; border:1px solid #ccc; background:#f5f7fa; cursor:pointer;">&larr; 이전</button>
       <button onclick="nextDevStep()" style="flex:1; padding:8px; border-radius:8px; border:1px solid #ccc; background:#f5f7fa; cursor:pointer;">다음 &rarr;</button>
@@ -131,20 +159,100 @@
   </div>
 </section>
 
-<section class="page-section" id="wrap">
-  <div class="side-panel" style="flex:1; margin:0 auto; max-width:700px;">
-    <h2>타원의 정의 진술하기</h2>
-    <p>지금까지 관찰한 내용을 종합하여 정의를 서술해 보세요.</p>
-    <p>"타원이란 ______________________________ 이다."</p>
-    <textarea id="wrap-definition" style="min-height:90px;"></textarea>
-    <br>
-    <button class="next-btn" onclick="document.getElementById('wrap-formal-def').style.display='block'">정의 확인</button>
-    <div id="wrap-formal-def" style="display:none; margin-top:14px; padding:12px; background:#f0f4f8; border-radius:8px;">
-      <b>교과서 정의:</b> 타원은 평면 위의 두 정점(초점)으로부터의 거리의 합이 일정한 점들의 자취이다.
+<section class="page-section" id="equation">
+  <div class="widget-pane" id="equation-widget-pane">
+    <div id="equation-canvas-container" style="position:absolute; inset:0;">
+      <canvas id="equation-canvas"></canvas>
+    </div>
+  </div>
+  <div class="side-panel">
+    <div id="equation-step-indicator" style="font-weight:bold; color:#888; margin-bottom:8px;">1 / 4</div>
+
+    <div class="equation-step" data-step="0">
+      <b>1단계. 식 세우기</b>
+      <p>정의 발견 단계에서 확인한 PF+PF&prime;=2a를 좌표로 나타내 봅시다. 그림처럼 F(c,0), F&prime;(-c,0), 타원 위의 점 P(x,y)가 있습니다.</p>
+      <p>거리공식을 이용해 PF, PF&prime;를 각각 나타내면 빈칸에 무엇이 들어갈까요?</p>
+      <div style="font-size:15px; line-height:2.4; margin-top:10px;">
+        PF = <span class="sqrt"><span class="sqrt-sym">&radic;</span><span class="sqrt-content">(x&minus;<input type="text" class="eq-inline-input" id="eq-blank-0-0">)<sup>2</sup> + <input type="text" class="eq-inline-input" id="eq-blank-0-1"><sup>2</sup></span></span><br>
+        PF&prime; = <span class="sqrt"><span class="sqrt-sym">&radic;</span><span class="sqrt-content">(x+<input type="text" class="eq-inline-input" id="eq-blank-0-2">)<sup>2</sup> + <input type="text" class="eq-inline-input" id="eq-blank-0-3"><sup>2</sup></span></span>
+      </div>
+      <button onclick="checkEquationBlank0()">확인</button>
+      <span id="eq-blank-0-msg" style="margin-left:8px; font-size:12px; font-weight:bold;"></span>
     </div>
 
-    <hr style="margin:22px 0; border:none; border-top:1px solid #e1e5ea;">
+    <div class="equation-step" data-step="1" style="display:none;">
+      <b>2단계. 정리 과정 개념 확인</b>
+      <p>
+        <span class="sqrt"><span class="sqrt-sym">&radic;</span><span class="sqrt-content">(x&minus;c)<sup>2</sup>+y<sup>2</sup></span></span> +
+        <span class="sqrt"><span class="sqrt-sym">&radic;</span><span class="sqrt-content">(x+c)<sup>2</sup>+y<sup>2</sup></span></span>
+        = 2a 를 두 번 제곱해서 x, y만 남기고 정리하면 어떤 꼴의 식이 나올 것 같나요? (힌트: x<sup>2</sup>과 y<sup>2</sup>의 계수가 다른 형태)
+      </p>
+      <textarea id="equation-guess-text" placeholder="예상을 적어보세요..."></textarea>
+      <button id="equation-hint-btn" onclick="toggleEquationHint()" style="margin-top:8px; padding:6px 12px; border-radius:20px; border:1px solid #1D9E75; background:#fff; color:#1D9E75; font-weight:bold; cursor:pointer;">정리 과정 힌트 보기</button>
+      <div id="equation-hint-box" style="display:none; margin-top:10px; padding:10px; background:#f0f4f8; border-radius:8px; font-size:13px; line-height:2.1;">
+        cx + a<sup>2</sup> = a&middot;<span class="sqrt"><span class="sqrt-sym">&radic;</span><span class="sqrt-content">(x+c)<sup>2</sup>+y<sup>2</sup></span></span>
+        &rarr; 양변을 제곱 &rarr; (a<sup>2</sup>&minus;c<sup>2</sup>)x<sup>2</sup> + a<sup>2</sup>y<sup>2</sup> = a<sup>2</sup>(a<sup>2</sup>&minus;c<sup>2</sup>)
+      </div>
+    </div>
 
+    <div class="equation-step" data-step="2" style="display:none;">
+      <b>3단계. 표준형 방정식</b>
+      <p>(a<sup>2</sup>&minus;c<sup>2</sup>)x<sup>2</sup> + a<sup>2</sup>y<sup>2</sup> = a<sup>2</sup>(a<sup>2</sup>&minus;c<sup>2</sup>) 에서 b<sup>2</sup>=a<sup>2</sup>&minus;c<sup>2</sup>로 바꾸고 양쪽을 a<sup>2</sup>b<sup>2</sup>로 나누면 표준형을 얻습니다:</p>
+      <p style="font-size:17px; font-weight:bold; text-align:center; color:#1D9E75;">
+        <span class="frac"><span class="frac-num">x<sup>2</sup></span><span class="frac-den">a<sup>2</sup></span></span> +
+        <span class="frac"><span class="frac-num">y<sup>2</sup></span><span class="frac-den">b<sup>2</sup></span></span> = 1
+      </p>
+      <p><b>확인 문제.</b> a=5, c=3일 때 b<sup>2</sup> 값과 표준형 방정식을 빈칸에 채워보세요.</p>
+      <div style="font-size:15px; line-height:2.4;">
+        b<sup>2</sup> = <input type="text" class="eq-inline-input" id="eq-check-b2"><br>
+        <span class="frac"><span class="frac-num">x<sup>2</sup></span><span class="frac-den"><input type="text" class="eq-inline-input" id="eq-check-a2"></span></span> +
+        <span class="frac"><span class="frac-num">y<sup>2</sup></span><span class="frac-den"><input type="text" class="eq-inline-input" id="eq-check-b2-2"></span></span> = 1
+      </div>
+      <button onclick="checkEquationStandardForm()">확인</button>
+      <span id="eq-check-msg" style="margin-left:8px; font-size:12px; font-weight:bold;"></span>
+    </div>
+
+    <div class="equation-step" data-step="3" style="display:none;">
+      <b>4단계. 슬라이더로 관계 확인</b>
+      <p>a, c 값을 바꾸면서 방정식과 초점 좌표(&plusmn;c, 0)의 관계를 확인해보세요.</p>
+      <div style="font-size:13px;">
+        a (장반경): <span id="equation-a-value" style="font-weight:bold;">5.0</span><br>
+        <input type="range" id="equation-a-slider" min="3" max="8" step="0.1" value="5" style="width:100%;">
+      </div>
+      <div style="font-size:13px; margin-top:10px;">
+        c (초점 거리): <span id="equation-c-value" style="font-weight:bold;">3.0</span><br>
+        <input type="range" id="equation-c-slider" min="1" max="7" step="0.1" value="3" style="width:100%;">
+      </div>
+      <div id="equation-warning" style="display:none; margin-top:8px; color:#e24b4a; font-weight:bold; font-size:13px;">초점이 존재하려면 a&gt;c여야 합니다.</div>
+      <div style="margin-top:12px; padding:10px; background:#f0f4f8; border-radius:8px; font-size:14px;">
+        a=<span id="equation-a-display">5.0</span>, c=<span id="equation-c-display">3.0</span>, b=<span id="equation-b-display">4.0</span><br>
+        <b id="equation-formula-display">
+          <span class="frac"><span class="frac-num">x<sup>2</sup></span><span class="frac-den">25.0</span></span> +
+          <span class="frac"><span class="frac-num">y<sup>2</sup></span><span class="frac-den">16.0</span></span> = 1
+        </b>
+      </div>
+    </div>
+
+    <div style="display:flex; gap:8px; margin-top:14px;">
+      <button onclick="prevEquationStep()" style="flex:1; padding:8px; border-radius:8px; border:1px solid #ccc; background:#f5f7fa; cursor:pointer;">&larr; 이전</button>
+      <button onclick="nextEquationStep()" style="flex:1; padding:8px; border-radius:8px; border:1px solid #ccc; background:#f5f7fa; cursor:pointer;">다음 &rarr;</button>
+    </div>
+  </div>
+</section>
+
+<section class="page-section" id="properties">
+  <div class="side-panel" style="flex:1; margin:0 auto; max-width:700px;">
+    <h2>성질 탐구 (준비 중)</h2>
+    <p>이 섹션은 4단계 작업에서 채워집니다.</p>
+    <div style="display:flex; gap:8px; margin-top:14px;">
+      <button onclick="goToSection(currentSectionIdx-1)" style="flex:1; padding:8px; border-radius:8px; border:1px solid #ccc; background:#f5f7fa; cursor:pointer;">&larr; 이전 섹션</button>
+      <button onclick="goToSection(currentSectionIdx+1)" style="flex:1; padding:8px; border-radius:8px; border:1px solid #ccc; background:#f5f7fa; cursor:pointer;">다음 섹션 &rarr;</button>
+    </div>
+  </div>
+</section>
+
+<section class="page-section" id="reallife">
+  <div class="side-panel" style="flex:1; margin:0 auto; max-width:700px;">
     <h2>개념 확인 미니퀴즈</h2>
     <div style="border:1px solid #e1e5ea; border-radius:10px; padding:10px 14px; margin:10px 0; font-size:13px;">
       <p><b>Q1.</b> 타원에는 초점이 2개 있다. (O / X)</p>
@@ -176,6 +284,10 @@
     </ul>
     <p>왜 이런 성질이 나타날지 오늘 배운 내용과 연결지어 한 줄로 적어보세요.</p>
     <textarea id="wrap-reallife" style="min-height:70px;"></textarea>
+
+    <div style="display:flex; gap:8px; margin-top:14px;">
+      <button onclick="goToSection(currentSectionIdx-1)" style="flex:1; padding:8px; border-radius:8px; border:1px solid #ccc; background:#f5f7fa; cursor:pointer;">&larr; 이전 섹션</button>
+    </div>
   </div>
 </section>
 
@@ -183,16 +295,27 @@
 "use strict";
 const scenes = {}; // name -> { pause(), resume() }
 
-function goTab(name) {
-  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+const SECTIONS = ["intro", "dev", "equation", "properties", "reallife"];
+const SECTION_LABELS = ["도입", "정의 발견", "방정식 표현", "성질 탐구", "실생활 응용"];
+let currentSectionIdx = 0;
+
+function goToSection(idx) {
+  idx = Math.max(0, Math.min(SECTIONS.length - 1, idx));
+  currentSectionIdx = idx;
+  const name = SECTIONS[idx];
   document.querySelectorAll(".page-section").forEach(s => s.classList.toggle("active", s.id === name));
+  document.querySelectorAll("#teacher-nav .tab-btn").forEach(b => b.classList.toggle("active", b.dataset.section === name));
+  document.getElementById("progress-indicator").textContent = (idx + 1) + " / " + SECTIONS.length + " " + SECTION_LABELS[idx];
   Object.keys(scenes).forEach(key => {
     if (key === name) scenes[key].resume();
     else scenes[key].pause();
   });
   window.dispatchEvent(new Event("resize"));
 }
-document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => goTab(b.dataset.tab)));
+document.querySelectorAll("#teacher-nav .tab-btn").forEach(b => b.addEventListener("click", () => goToSection(SECTIONS.indexOf(b.dataset.section))));
+if (new URLSearchParams(location.search).get("teacher") === "1") {
+  document.body.classList.add("teacher-mode");
+}
 
 (function initIntroScene() {
   const ALPHA_DEG = 30;
@@ -740,6 +863,80 @@ document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", (
   };
 })();
 
+(function initEquationScene() {
+  const canvas = document.getElementById("equation-canvas");
+  const ctx = canvas.getContext("2d");
+  const container = document.getElementById("equation-canvas-container");
+
+  let eqA = 5, eqC = 3;
+  function eqB() { return Math.sqrt(Math.max(eqA * eqA - eqC * eqC, 0)); }
+
+  function draw() {
+    const W = canvas.width, H = canvas.height;
+    if (W === 0 || H === 0) return;
+    ctx.clearRect(0, 0, W, H);
+    const bb = eqB();
+    const maxExtent = Math.max(eqA, bb, eqC, 1) * 1.3;
+    const scale = (Math.min(W, H) * 0.42) / maxExtent;
+    const cx = W / 2, cy = H / 2;
+    function toCanvas(x, y) { return { x: cx + x * scale, y: cy - y * scale }; }
+
+    ctx.strokeStyle = "#d8dee6";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, cy); ctx.lineTo(W, cy);
+    ctx.moveTo(cx, 0); ctx.lineTo(cx, H);
+    ctx.stroke();
+
+    ctx.strokeStyle = "#2c3e50";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for (let i = 0; i <= 200; i++) {
+      const theta = (i / 200) * 2 * Math.PI;
+      const p = toCanvas(eqA * Math.cos(theta), bb * Math.sin(theta));
+      if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+    }
+    ctx.closePath();
+    ctx.stroke();
+
+    const F = toCanvas(eqC, 0), Fp = toCanvas(-eqC, 0);
+    const thetaP = Math.PI / 4;
+    const Pc = toCanvas(eqA * Math.cos(thetaP), bb * Math.sin(thetaP));
+
+    ctx.strokeStyle = "#BA7517";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(Pc.x, Pc.y); ctx.lineTo(F.x, F.y);
+    ctx.moveTo(Pc.x, Pc.y); ctx.lineTo(Fp.x, Fp.y);
+    ctx.stroke();
+
+    ctx.fillStyle = "#BA7517";
+    [F, Fp].forEach((p) => { ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, 2 * Math.PI); ctx.fill(); });
+    ctx.fillStyle = "#2c3e50";
+    ctx.font = "12px sans-serif";
+    ctx.fillText("F(" + eqC.toFixed(1) + ",0)", F.x + 8, F.y - 8);
+    ctx.fillText("F′(-" + eqC.toFixed(1) + ",0)", Fp.x - 74, Fp.y - 8);
+
+    ctx.fillStyle = "#E24B4A";
+    ctx.beginPath(); ctx.arc(Pc.x, Pc.y, 5, 0, 2 * Math.PI); ctx.fill();
+    ctx.fillStyle = "#2c3e50";
+    ctx.fillText("P(x,y)", Pc.x + 8, Pc.y - 8);
+  }
+
+  function resizeAndDraw() {
+    canvas.width = container.clientWidth;
+    canvas.height = container.clientHeight;
+    draw();
+  }
+  window.addEventListener("resize", resizeAndDraw);
+  resizeAndDraw();
+
+  window.setEquationParams = function setEquationParams(a, c) {
+    eqA = a; eqC = c;
+    resizeAndDraw();
+  };
+})();
+
 let devStepIdx = 0;
 const devStepEls = Array.from(document.querySelectorAll(".dev-step"));
 
@@ -750,8 +947,96 @@ function showDevStep(idx) {
     el.style.display = (parseInt(el.dataset.step, 10) === devStepIdx) ? "block" : "none";
   });
 }
-function nextDevStep() { showDevStep(Math.min(devStepEls.length - 1, devStepIdx + 1)); }
-function prevDevStep() { showDevStep(Math.max(0, devStepIdx - 1)); }
+function nextDevStep() {
+  if (devStepIdx < devStepEls.length - 1) showDevStep(devStepIdx + 1);
+  else goToSection(currentSectionIdx + 1);
+}
+function prevDevStep() {
+  if (devStepIdx > 0) showDevStep(devStepIdx - 1);
+  else goToSection(currentSectionIdx - 1);
+}
+
+let equationStepIdx = 0;
+const equationStepEls = Array.from(document.querySelectorAll(".equation-step"));
+
+function showEquationStep(idx) {
+  equationStepIdx = idx;
+  document.getElementById("equation-step-indicator").textContent = (equationStepIdx + 1) + " / " + equationStepEls.length;
+  equationStepEls.forEach((el) => {
+    el.style.display = (parseInt(el.dataset.step, 10) === equationStepIdx) ? "block" : "none";
+  });
+}
+function nextEquationStep() {
+  if (equationStepIdx < equationStepEls.length - 1) showEquationStep(equationStepIdx + 1);
+  else goToSection(currentSectionIdx + 1);
+}
+function prevEquationStep() {
+  if (equationStepIdx > 0) showEquationStep(equationStepIdx - 1);
+  else goToSection(currentSectionIdx - 1);
+}
+showEquationStep(0);
+
+function checkEquationBlank0() {
+  const vals = [0, 1, 2, 3].map((i) => document.getElementById("eq-blank-0-" + i).value.trim().toLowerCase());
+  const expected = ["c", "y", "c", "y"];
+  const msgEl = document.getElementById("eq-blank-0-msg");
+  if (vals.every((v, i) => v === expected[i])) {
+    msgEl.textContent = "맞았습니다!";
+    msgEl.style.color = "#1d9e75";
+  } else {
+    msgEl.textContent = "다시 확인해보세요 (빈칸에는 c 또는 y가 들어갑니다).";
+    msgEl.style.color = "#e24b4a";
+  }
+}
+
+function toggleEquationHint() {
+  const box = document.getElementById("equation-hint-box");
+  const visible = box.style.display === "block";
+  box.style.display = visible ? "none" : "block";
+  document.getElementById("equation-hint-btn").textContent = visible ? "정리 과정 힌트 보기" : "정리 과정 힌트 숨기기";
+}
+
+function checkEquationStandardForm() {
+  const b2 = document.getElementById("eq-check-b2").value.trim();
+  const a2 = document.getElementById("eq-check-a2").value.trim();
+  const b2Again = document.getElementById("eq-check-b2-2").value.trim();
+  const msgEl = document.getElementById("eq-check-msg");
+  if (b2 === "16" && a2 === "25" && b2Again === "16") {
+    msgEl.textContent = "정답입니다!";
+    msgEl.style.color = "#1d9e75";
+  } else {
+    msgEl.textContent = "다시 계산해보세요 (b²=a²-c²).";
+    msgEl.style.color = "#e24b4a";
+  }
+}
+
+const equationASlider = document.getElementById("equation-a-slider");
+const equationCSlider = document.getElementById("equation-c-slider");
+function updateEquationSliders() {
+  let a = parseFloat(equationASlider.value);
+  let c = parseFloat(equationCSlider.value);
+  const warningEl = document.getElementById("equation-warning");
+  if (c >= a) {
+    warningEl.style.display = "block";
+    c = Math.max(1, a - 0.1);
+    equationCSlider.value = c;
+  } else {
+    warningEl.style.display = "none";
+  }
+  const b = Math.sqrt(Math.max(a * a - c * c, 0));
+  document.getElementById("equation-a-value").textContent = a.toFixed(1);
+  document.getElementById("equation-c-value").textContent = c.toFixed(1);
+  document.getElementById("equation-a-display").textContent = a.toFixed(1);
+  document.getElementById("equation-c-display").textContent = c.toFixed(1);
+  document.getElementById("equation-b-display").textContent = b.toFixed(1);
+  document.getElementById("equation-formula-display").innerHTML =
+    '<span class="frac"><span class="frac-num">x<sup>2</sup></span><span class="frac-den">' + (a * a).toFixed(1) + '</span></span> + ' +
+    '<span class="frac"><span class="frac-num">y<sup>2</sup></span><span class="frac-den">' + (b * b).toFixed(1) + '</span></span> = 1';
+  window.setEquationParams(a, c);
+}
+equationASlider.addEventListener("input", updateEquationSliders);
+equationCSlider.addEventListener("input", updateEquationSliders);
+updateEquationSliders();
 
 let devRecordRows = 3;
 function addDevRecordRow() {
@@ -825,6 +1110,7 @@ function checkDevQuizAnswer(i) {
 renderDevQuizStep();
 
 showDevStep(0);
+goToSection(0);
 
 function wrapQuizCheck(btn, correct) {
   const msg = btn.parentElement.querySelector(".wrap-quiz-msg");
