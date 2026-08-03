@@ -245,6 +245,17 @@
     <div id="properties-canvas-container" style="position:absolute; inset:0;">
       <canvas id="properties-canvas"></canvas>
     </div>
+    <div id="properties-slider-bar" style="position:absolute; bottom:12px; left:12px; right:12px; background:rgba(255,255,255,0.94); border-radius:10px; padding:10px 14px; font-size:13px;">
+      <div>
+        <span id="katex-prop-a-label"></span>: <span id="properties-a-value" style="font-weight:bold;">5.0</span> <span style="color:#888; font-size:12px;">(장축의 길이 = <span id="properties-a-2x">10.0</span>)</span><br>
+        <input type="range" id="properties-a-slider" min="3" max="8" step="0.1" value="5" style="width:100%;">
+      </div>
+      <div style="margin-top:6px;">
+        <span id="katex-prop-b-label"></span>: <span id="properties-b-value" style="font-weight:bold;">3.0</span> <span style="color:#888; font-size:12px;">(단축의 길이 = <span id="properties-b-2x">6.0</span>)</span><br>
+        <input type="range" id="properties-b-slider" min="1" max="7" step="0.1" value="3" style="width:100%;">
+      </div>
+      <div id="properties-warning" style="display:none; margin-top:6px; color:#e24b4a; font-weight:bold; font-size:13px;"><span id="prop-warning-text"></span></div>
+    </div>
   </div>
   <div class="side-panel">
     <div id="properties-step-indicator" style="font-weight:bold; color:#888; margin-bottom:8px;">1 / 3</div>
@@ -252,15 +263,6 @@
     <div class="properties-step" data-step="0">
       <b>1단계. 슬라이더로 관찰하기</b>
       <p id="prop-step0-p1"></p>
-      <div style="font-size:13px;">
-        <span id="katex-prop-a-label"></span>: <span id="properties-a-value" style="font-weight:bold;">5.0</span> <span style="color:#888; font-size:12px;">(장축의 길이 = <span id="properties-a-2x">10.0</span>)</span><br>
-        <input type="range" id="properties-a-slider" min="3" max="8" step="0.1" value="5" style="width:100%;">
-      </div>
-      <div style="font-size:13px; margin-top:10px;">
-        <span id="katex-prop-b-label"></span>: <span id="properties-b-value" style="font-weight:bold;">3.0</span> <span style="color:#888; font-size:12px;">(단축의 길이 = <span id="properties-b-2x">6.0</span>)</span><br>
-        <input type="range" id="properties-b-slider" min="1" max="7" step="0.1" value="3" style="width:100%;">
-      </div>
-      <div id="properties-warning" style="display:none; margin-top:8px; color:#e24b4a; font-weight:bold; font-size:13px;"><span id="prop-warning-text"></span></div>
       <div style="margin-top:12px; padding:10px; background:#f0f4f8; border-radius:8px; font-size:13px;">
         장축=<span id="properties-majoraxis">10.0</span>, 단축=<span id="properties-minoraxis">6.0</span><br>
         꼭짓점: (&plusmn;<span id="properties-vertex-a">5.0</span>, 0), (0, &plusmn;<span id="properties-vertex-b">3.0</span>)<br>
@@ -271,6 +273,7 @@
     <div class="properties-step" data-step="1" style="display:none;">
       <b>2단계. 표에 기록하고 관계 서술하기</b>
       <p id="prop-step1-p1"></p>
+      <p>왼쪽 슬라이더를 움직여 원하는 조합을 만든 뒤 기록하세요.</p>
       <p style="font-size:12px; color:#888;">※ 아래 캔버스는 표의 기록값이 아니라 지금 슬라이더의 실시간 값을 보여줍니다. 원하는 조합을 만든 뒤 '현재 값 기록' 버튼을 눌러 표에 남기세요.</p>
       <table style="width:100%; border-collapse:collapse; table-layout:fixed; font-size:13px; margin-top:10px;" id="properties-record-table">
         <tr><th style="width:50%; text-align:center;"><span id="prop-th-a"></span></th><th style="width:50%; text-align:center;"><span id="prop-th-b"></span></th></tr>
@@ -1272,6 +1275,7 @@ function showPropertiesStep(idx) {
   propertiesStepEls.forEach((el) => {
     el.style.display = (parseInt(el.dataset.step, 10) === propertiesStepIdx) ? "block" : "none";
   });
+  document.getElementById("properties-slider-bar").style.display = (propertiesStepIdx === 2) ? "none" : "block";
 }
 function nextPropertiesStep() {
   if (propertiesStepIdx < propertiesStepEls.length - 1) showPropertiesStep(propertiesStepIdx + 1);
