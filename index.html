@@ -386,7 +386,7 @@ function renderProseKatex() {
   document.getElementById("dev-step3-text").innerHTML =
     "왜 " + kt("PF+PF' = PT+PT' = RR'") + "(구 사이 거리)로 항상 일정한지 정리해보세요.";
   document.getElementById("dev-step4-text").innerHTML =
-    kt("PF+PF'=2a") + " 공식을 활용해 순서대로 풀어보세요.";
+    "정의 발견 단계에서 확인한 " + kt("PF+PF'") + "가 항상 일정하다는 사실을 활용해 순서대로 풀어보세요.";
 
   document.getElementById("eq-step0-p1").innerHTML =
     "정의 발견 단계에서 확인한 " + kt("PF+PF'=2a") + "를 좌표로 나타내 봅시다. 그림처럼 " + kt("F(c,0)") + ", " + kt("F'(-c,0)") + ", 타원 위의 점 " + kt("P(x,y)") + "가 있습니다.";
@@ -831,8 +831,12 @@ if (new URLSearchParams(location.search).get("teacher") === "1") {
   }
   const markerF1 = makeMarker(0xBA7517); markerF1.position.copy(v3(F1));
   const markerF2 = makeMarker(0xBA7517); markerF2.position.copy(v3(F2));
+  const labelF1 = makeTextSprite("F", "#BA7517");
+  const labelF2 = makeTextSprite("F'", "#BA7517");
   const markerT1 = makeMarker(0x8FC1E8);
   const markerT2 = makeMarker(0xF0A17E);
+  const labelT1 = makeTextSprite("T", "#8FC1E8");
+  const labelT2 = makeTextSprite("T'", "#F0A17E");
   const markerP = makeMarker(0xE24B4A);
 
   function makeTextSprite(text, color) {
@@ -853,6 +857,8 @@ if (new URLSearchParams(location.search).get("teacher") === "1") {
   }
   const labelP = makeTextSprite("P", "#E24B4A");
   const labelPOffset = new THREE.Vector3(0, markerRadius * 2.5, 0);
+  labelF1.position.copy(v3(F1)).add(labelPOffset);
+  labelF2.position.copy(v3(F2)).add(labelPOffset);
 
   function makeLine(color) {
     const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineBasicMaterial({ color, linewidth: 2 }));
@@ -887,6 +893,8 @@ if (new URLSearchParams(location.search).get("teacher") === "1") {
     labelP.position.copy(Pv).add(labelPOffset);
     markerT1.position.copy(T1v);
     markerT2.position.copy(T2v);
+    labelT1.position.copy(T1v).add(labelPOffset);
+    labelT2.position.copy(T2v).add(labelPOffset);
     updateLine(linePF1, Pv, F1v);
     updateLine(linePF2, Pv, F2v);
     updateLine(linePT1, Pv, T1v);
@@ -905,12 +913,15 @@ if (new URLSearchParams(location.search).get("teacher") === "1") {
   let devTangentVisible = false;
   linePT1.visible = false; linePT2.visible = false;
   markerT1.visible = false; markerT2.visible = false;
+  labelT1.visible = false; labelT2.visible = false;
   window.toggleDevTangent = function toggleDevTangent() {
     devTangentVisible = !devTangentVisible;
     linePT1.visible = devTangentVisible;
     linePT2.visible = devTangentVisible;
     markerT1.visible = devTangentVisible;
     markerT2.visible = devTangentVisible;
+    labelT1.visible = devTangentVisible;
+    labelT2.visible = devTangentVisible;
     document.getElementById("dev-tangent-extra").style.display = devTangentVisible ? "block" : "none";
     const btn = document.getElementById("dev-tangent-toggle-btn");
     btn.textContent = devTangentVisible ? "접선 PT, PT′ 숨기기" : "접선 PT, PT′ 보기";
