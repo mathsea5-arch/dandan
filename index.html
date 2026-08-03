@@ -188,6 +188,7 @@
 
     <div class="equation-step" data-step="1" style="display:none;">
       <b>2단계. 정리 과정 개념 확인</b>
+      <p id="eq-step1-transition"></p>
       <p>
         <span id="katex-step1-main"></span>
         <span id="eq-step1-text"></span>
@@ -389,9 +390,11 @@ function renderProseKatex() {
     "정의 발견 단계에서 확인한 " + kt("PF+PF'") + "가 항상 일정하다는 사실을 활용해 순서대로 풀어보세요.";
 
   document.getElementById("eq-step0-p1").innerHTML =
-    "정의 발견 단계에서 확인한 " + kt("PF+PF'=2a") + "를 좌표로 나타내 봅시다. 그림처럼 " + kt("F(c,0)") + ", " + kt("F'(-c,0)") + ", 타원 위의 점 " + kt("P(x,y)") + "가 있습니다.";
+    "정의 발견 단계에서 확인한 " + kt("PF+PF'") + "가 일정하다는 사실을 좌표로 나타내 봅시다. 그림처럼 " + kt("F(3,0)") + ", " + kt("F'(-3,0)") + ", 타원 위의 점 " + kt("P(x,y)") + "가 있습니다.";
   document.getElementById("eq-step0-p2").innerHTML =
     "거리공식을 이용해 " + kt("PF") + ", " + kt("PF'") + "를 각각 나타내면 빈칸에 무엇이 들어갈까요?";
+  document.getElementById("eq-step1-transition").innerHTML =
+    "이번엔 특정 타원 하나가 아니라, 초점이 어디에 있든 항상 성립하는 일반적인 식을 만들어봅시다. 1단계에서 썼던 구체적인 수 3 대신, 초점의 위치를 나타내는 문자 " + kt("c") + "로 바꾸어 놓으면 다음과 같습니다.";
   document.getElementById("eq-step1-text").innerHTML =
     "를 두 번 제곱해서 " + kt("x") + ", " + kt("y") + "만 남기고 정리하면 어떤 꼴의 식이 나올 것 같나요? (힌트: " + kt("x^2") + "과 " + kt("y^2") + "의 계수가 다른 형태)";
   document.getElementById("eq-step2-p1").innerHTML =
@@ -1179,13 +1182,13 @@ showEquationStep(0);
 
 function checkEquationBlank0() {
   const vals = [0, 1, 2, 3].map((i) => document.getElementById("eq-blank-0-" + i).value.trim().toLowerCase());
-  const expected = ["c", "y", "c", "y"];
+  const expected = ["3", "y", "3", "y"];
   const msgEl = document.getElementById("eq-blank-0-msg");
   if (vals.every((v, i) => v === expected[i])) {
     msgEl.textContent = "맞았습니다!";
     msgEl.style.color = "#1d9e75";
   } else {
-    msgEl.textContent = "다시 확인해보세요 (빈칸에는 c 또는 y가 들어갑니다).";
+    msgEl.textContent = "다시 확인해보세요 (빈칸에는 3 또는 y가 들어갑니다).";
     msgEl.style.color = "#e24b4a";
   }
 }
