@@ -85,7 +85,7 @@
   <div class="side-panel">
     <h2>원뿔을 자르면 어떤 단면이 나올까?</h2>
     <p>평면의 기울기(&beta; 슬라이더)를 움직여 보고, 단면의 모양이 어떻게 달라질지 예상해 보세요.</p>
-    <p><b>미리 생각해보기.</b> &beta;가 커질수록(평면이 원뿔 밑면과 가까워질수록) 단면이 어떻게 달라질 것 같나요? 슬라이더를 움직이기 전에 먼저 예상해보세요.</p>
+    <p><b>미리 생각해보기.</b> &beta;가 커질수록(평면이 원뿔의 밑면과 점점 평행해질수록) 단면이 어떻게 달라질 것 같나요? 슬라이더를 움직이기 전에 먼저 예상해보세요.</p>
     <textarea id="intro-prediction" placeholder="학생 예상을 입력하세요..."></textarea>
     <button class="next-btn" onclick="goToSection(1)">다음 섹션: 정의 발견 &rarr;</button>
   </div>
@@ -388,7 +388,7 @@ function renderProseKatex() {
   document.getElementById("dev-step2-text").innerHTML =
     "접선 " + kt("PT") + ", " + kt("PT'") + "를 켜고, " + kt("PF=PT") + ", " + kt("PF'=PT'") + "인 이유를 구의 접선 성질과 연결지어 설명해보세요.";
   document.getElementById("dev-step3-text").innerHTML =
-    "왜 " + kt("PF+PF' = PT+PT' = RR'") + "(구 사이 거리)로 항상 일정한지 정리해보세요.";
+    "왜 " + kt("PF+PF' = PT+PT'") + "이(가) 항상 일정한지, T, T′ 사이의 거리가 점 P의 위치(모선의 회전)와 무관하게 항상 같다는 사실과 연결지어 정리해보세요.";
   document.getElementById("dev-step4-text").innerHTML =
     "정의 발견 단계에서 확인한 " + kt("PF+PF'") + "가 항상 일정하다는 사실을 활용해 순서대로 풀어보세요.";
 
@@ -669,7 +669,7 @@ if (new URLSearchParams(location.search).get("teacher") === "1") {
     if (mode === "orbit") {
       const dx = ev.clientX - lastX, dy = ev.clientY - lastY;
       lastX = ev.clientX; lastY = ev.clientY;
-      camThetaAng -= dx * 0.006;
+      camThetaAng += dx * 0.006;
       camPhi = Math.min(Math.PI - 0.05, Math.max(0.05, camPhi - dy * 0.006));
       updateCameraPosition();
     } else if (mode === "dragPlane") {
@@ -969,7 +969,7 @@ if (new URLSearchParams(location.search).get("teacher") === "1") {
     if (mode === "orbit") {
       const dx = ev.clientX - lastX, dy = ev.clientY - lastY;
       lastX = ev.clientX; lastY = ev.clientY;
-      camThetaAng -= dx * 0.006;
+      camThetaAng += dx * 0.006;
       camPhi = Math.min(Math.PI - 0.05, Math.max(0.05, camPhi - dy * 0.006));
       updateCameraPosition();
     } else if (mode === "dragP") {
@@ -1012,6 +1012,9 @@ if (new URLSearchParams(location.search).get("teacher") === "1") {
 
   let eqA = 5, eqC = 3;
   function eqB() { return Math.sqrt(Math.max(eqA * eqA - eqC * eqC, 0)); }
+  function fmtNum(n) {
+    return Number.isInteger(n) ? String(n) : n.toFixed(1);
+  }
 
   function draw() {
     const W = canvas.width, H = canvas.height;
@@ -1056,8 +1059,8 @@ if (new URLSearchParams(location.search).get("teacher") === "1") {
     [F, Fp].forEach((p) => { ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, 2 * Math.PI); ctx.fill(); });
     ctx.fillStyle = "#2c3e50";
     ctx.font = "12px sans-serif";
-    ctx.fillText("F(" + eqC.toFixed(1) + ",0)", F.x + 8, F.y - 8);
-    ctx.fillText("F′(-" + eqC.toFixed(1) + ",0)", Fp.x - 74, Fp.y - 8);
+    ctx.fillText("F(" + fmtNum(eqC) + ",0)", F.x + 8, F.y - 8);
+    ctx.fillText("F′(-" + fmtNum(eqC) + ",0)", Fp.x - 74, Fp.y - 8);
 
     ctx.fillStyle = "#E24B4A";
     ctx.beginPath(); ctx.arc(Pc.x, Pc.y, 5, 0, 2 * Math.PI); ctx.fill();
