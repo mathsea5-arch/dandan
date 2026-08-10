@@ -381,6 +381,10 @@ function kt(latex) {
   return s.outerHTML;
 }
 
+function fmtNum(n) {
+  return Number.isInteger(n) ? String(n) : n.toFixed(1);
+}
+
 function renderProseKatex() {
   document.getElementById("dev-step0-text").innerHTML =
     "점 " + kt("P") + "를 여러 번 옮겨보며 " + kt("PF+PF'") + " 값을 최소 3번 기록해보세요.";
@@ -1034,9 +1038,6 @@ if (new URLSearchParams(location.search).get("teacher") === "1") {
 
   let eqA = 5, eqC = 3;
   function eqB() { return Math.sqrt(Math.max(eqA * eqA - eqC * eqC, 0)); }
-  function fmtNum(n) {
-    return Number.isInteger(n) ? String(n) : n.toFixed(1);
-  }
 
   function draw() {
     const W = canvas.width, H = canvas.height;
@@ -1150,8 +1151,8 @@ if (new URLSearchParams(location.search).get("teacher") === "1") {
       [F, Fp].forEach((p) => { ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, 2 * Math.PI); ctx.fill(); });
       ctx.fillStyle = "#2c3e50";
       ctx.font = "12px sans-serif";
-      ctx.fillText("F(" + cc.toFixed(1) + ",0)", F.x + 8, F.y - 8);
-      ctx.fillText("F′(-" + cc.toFixed(1) + ",0)", Fp.x - 74, Fp.y - 8);
+      ctx.fillText("F(" + fmtNum(cc) + ",0)", F.x + 8, F.y - 8);
+      ctx.fillText("F′(-" + fmtNum(cc) + ",0)", Fp.x - 74, Fp.y - 8);
     }
   }
 
@@ -1277,12 +1278,12 @@ function updateEquationSliders() {
     warningEl.style.display = "none";
   }
   const b = Math.sqrt(Math.max(a * a - c * c, 0));
-  document.getElementById("equation-a-value").textContent = a.toFixed(1);
-  document.getElementById("equation-a-2x").textContent = (2 * a).toFixed(1);
-  document.getElementById("equation-c-value").textContent = c.toFixed(1);
-  document.getElementById("equation-b-display").textContent = b.toFixed(1);
+  document.getElementById("equation-a-value").textContent = fmtNum(a);
+  document.getElementById("equation-a-2x").textContent = fmtNum(2 * a);
+  document.getElementById("equation-c-value").textContent = fmtNum(c);
+  document.getElementById("equation-b-display").textContent = fmtNum(b);
   katex.render(
-    "\\dfrac{x^2}{" + (a * a).toFixed(1) + "} + \\dfrac{y^2}{" + (b * b).toFixed(1) + "} = 1",
+    "\\dfrac{x^2}{" + fmtNum(a * a) + "} + \\dfrac{y^2}{" + fmtNum(b * b) + "} = 1",
     document.getElementById("equation-formula-display"), { throwOnError: false }
   );
   window.setEquationParams(a, c);
@@ -1336,15 +1337,15 @@ function updatePropertiesSliders() {
     warningEl.style.display = "none";
   }
   const c = Math.sqrt(Math.max(a * a - b * b, 0));
-  document.getElementById("properties-a-value").textContent = a.toFixed(1);
-  document.getElementById("properties-a-2x").textContent = (2 * a).toFixed(1);
-  document.getElementById("properties-b-value").textContent = b.toFixed(1);
-  document.getElementById("properties-b-2x").textContent = (2 * b).toFixed(1);
-  document.getElementById("properties-majoraxis").textContent = (2 * a).toFixed(1);
-  document.getElementById("properties-minoraxis").textContent = (2 * b).toFixed(1);
-  document.getElementById("properties-vertex-a").textContent = a.toFixed(1);
-  document.getElementById("properties-vertex-b").textContent = b.toFixed(1);
-  document.getElementById("properties-focus-c").textContent = c.toFixed(1);
+  document.getElementById("properties-a-value").textContent = fmtNum(a);
+  document.getElementById("properties-a-2x").textContent = fmtNum(2 * a);
+  document.getElementById("properties-b-value").textContent = fmtNum(b);
+  document.getElementById("properties-b-2x").textContent = fmtNum(2 * b);
+  document.getElementById("properties-majoraxis").textContent = fmtNum(2 * a);
+  document.getElementById("properties-minoraxis").textContent = fmtNum(2 * b);
+  document.getElementById("properties-vertex-a").textContent = fmtNum(a);
+  document.getElementById("properties-vertex-b").textContent = fmtNum(b);
+  document.getElementById("properties-focus-c").textContent = fmtNum(c);
   window.setPropertiesParams(a, b);
 }
 propertiesASlider.addEventListener("input", updatePropertiesSliders);
